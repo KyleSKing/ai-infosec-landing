@@ -10,10 +10,278 @@
     <atom:link href="https://kylesking.github.io/ai-infosec-landing/feed.xml" rel="self" type="application/rss+xml" />
     <description>Weekly AI, Security &amp; Compliance Practical Intelligence — 中英双语实用技术情报</description>
     <language>zh-CN</language>
-    <lastBuildDate>Mon, 02 Nov 2026 04:25:16 +0800</lastBuildDate>
+    <lastBuildDate>Mon, 09 Nov 2026 04:19:11 +0800</lastBuildDate>
     <generator>Jekyll custom RSS feed for 東情局 / DONG INTEL BUREAU</generator>
     <ttl>60</ttl>
 
+    
+    <item>
+      <title>本地AI部署实战：Ollama、vLLM、LM Studio与自托管网关 — Local AI Deployment Guide: Ollama, vLLM, LM Studio &amp; Self-Hosted Gateways for Private LLM Operations</title>
+      <link>https://kylesking.github.io/ai-infosec-landing/ai/2026/11/09/private-local-ai.html</link>
+      <guid isPermaLink="true">https://kylesking.github.io/ai-infosec-landing/ai/2026/11/09/private-local-ai.html</guid>
+      <pubDate>Mon, 09 Nov 2026 04:19:06 +0800</pubDate>
+      <dc:creator>東情局 / DONG INTEL BUREAU</dc:creator>
+      <category domain="category">ai</category>
+      <category domain="content_type">Tool Guide</category>
+      <category domain="tag">local-llm</category><category domain="tag">ollama</category><category domain="tag">vllm</category><category domain="tag">lm-studio</category><category domain="tag">self-hosted-gateway</category>
+      <description>面向无法将数据发送到托管模型的团队，介绍如何使用Ollama、vLLM、LM Studio和自托管网关部署本地LLM，并提供OpenAI兼容API的安装、集成、隐私与生产风险说明。&#10;&#10;A practical guide to deploying private, local LLMs with OpenAI-compatible APIs using Ollama, vLLM, LM Studio, and self-hosted gateways. Covers installation, integration, privacy, and production risks for teams that cannot send data to hosted models.</description>
+      <content:encoded>&lt;!-- Chinese Version --&gt;
+&lt;div class=&quot;lang-cn&quot;&gt;
+
+  &lt;h2 id=&quot;aiollamavllmlm-studio&quot;&gt;本地AI部署实战：Ollama、vLLM、LM Studio与自托管网关&lt;/h2&gt;
+
+  &lt;h1 id=&quot;aiollamavllmlm-studio-1&quot;&gt;本地AI部署实战：Ollama、vLLM、LM Studio与自托管网关&lt;/h1&gt;
+
+  &lt;h2 id=&quot;section&quot;&gt;这是什么&lt;/h2&gt;
+
+  &lt;p&gt;当团队不能把敏感数据发送到OpenAI、Claude等托管模型时，本地部署开源大模型成为唯一合规路径。Ollama、vLLM、LM Studio是目前最主流的三种本地推理引擎，它们都提供OpenAI兼容API，让你用现有代码直接切换后端。再加上一个自托管网关（如AI Model Gateway），你就能在多个本地模型或混合云模型之间做路由、回退、监控和成本控制。这套组合让私有化AI从“能跑”变成“能用”。&lt;/p&gt;
+
+  &lt;h2 id=&quot;section-1&quot;&gt;怎么用&lt;/h2&gt;
+
+  &lt;h3 id=&quot;ollamacli&quot;&gt;1. Ollama（CLI优先，适合快速原型）&lt;/h3&gt;
+
+  &lt;p&gt;&lt;strong&gt;安装&lt;/strong&gt;&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;macOS: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;brew install ollama&lt;/code&gt;&lt;/li&gt;
+    &lt;li&gt;Linux: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;curl -fsSL https://ollama.com/install.sh | sh&lt;/code&gt;&lt;/li&gt;
+    &lt;li&gt;Windows: 从官网下载安装包&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;p&gt;&lt;strong&gt;拉取并运行模型&lt;/strong&gt;&lt;/p&gt;
+  &lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;ollama pull llama3.3
+ollama run llama3.3
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
+
+  &lt;p&gt;&lt;strong&gt;启动API服务&lt;/strong&gt;（默认监听localhost:11434）&lt;/p&gt;
+  &lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;ollama serve
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
+
+  &lt;p&gt;&lt;strong&gt;集成&lt;/strong&gt;：任何支持自定义&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;base_url&lt;/code&gt;的OpenAI SDK，只需将&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;api_base&lt;/code&gt;改为&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;http://localhost:11434/v1&lt;/code&gt;即可。例如Python：&lt;/p&gt;
+  &lt;div class=&quot;language-python highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;kn&quot;&gt;from&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;openai&lt;/span&gt; &lt;span class=&quot;kn&quot;&gt;import&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;OpenAI&lt;/span&gt;
+&lt;span class=&quot;n&quot;&gt;client&lt;/span&gt; &lt;span class=&quot;o&quot;&gt;=&lt;/span&gt; &lt;span class=&quot;nc&quot;&gt;OpenAI&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;(&lt;/span&gt;&lt;span class=&quot;n&quot;&gt;base_url&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;sh&quot;&gt;&quot;&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;http://localhost:11434/v1&lt;/span&gt;&lt;span class=&quot;sh&quot;&gt;&quot;&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;n&quot;&gt;api_key&lt;/span&gt;&lt;span class=&quot;o&quot;&gt;=&lt;/span&gt;&lt;span class=&quot;sh&quot;&gt;&quot;&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;ollama&lt;/span&gt;&lt;span class=&quot;sh&quot;&gt;&quot;&lt;/span&gt;&lt;span class=&quot;p&quot;&gt;)&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
+
+  &lt;h3 id=&quot;vllmgpu&quot;&gt;2. vLLM（生产级，高吞吐，需GPU）&lt;/h3&gt;
+
+  &lt;p&gt;&lt;strong&gt;安装&lt;/strong&gt;（需要CUDA环境）&lt;/p&gt;
+  &lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;pip &lt;span class=&quot;nb&quot;&gt;install &lt;/span&gt;vllm
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
+
+  &lt;p&gt;&lt;strong&gt;启动OpenAI兼容服务&lt;/strong&gt;&lt;/p&gt;
+  &lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;python &lt;span class=&quot;nt&quot;&gt;-m&lt;/span&gt; vllm.entrypoints.openai.api_server &lt;span class=&quot;se&quot;&gt;\&lt;/span&gt;
+    &lt;span class=&quot;nt&quot;&gt;--model&lt;/span&gt; meta-llama/Llama-3.3-70B-Instruct &lt;span class=&quot;se&quot;&gt;\&lt;/span&gt;
+    &lt;span class=&quot;nt&quot;&gt;--tensor-parallel-size&lt;/span&gt; 2 &lt;span class=&quot;se&quot;&gt;\&lt;/span&gt;
+    &lt;span class=&quot;nt&quot;&gt;--max-model-len&lt;/span&gt; 8192
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
+  &lt;p&gt;服务默认在localhost:8000启动。&lt;/p&gt;
+
+  &lt;p&gt;&lt;strong&gt;关键参数&lt;/strong&gt;：&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--tensor-parallel-size&lt;/code&gt;根据GPU数量设置；&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;--max-model-len&lt;/code&gt;控制上下文长度。vLLM支持连续批处理、PagedAttention，显存利用率远高于Ollama。&lt;/p&gt;
+
+  &lt;h3 id=&quot;lm-studiogui&quot;&gt;3. LM Studio（GUI友好，零代码）&lt;/h3&gt;
+
+  &lt;p&gt;&lt;strong&gt;步骤&lt;/strong&gt;&lt;/p&gt;
+  &lt;ol&gt;
+    &lt;li&gt;下载LM Studio并安装（支持Windows、macOS、Linux）。&lt;/li&gt;
+    &lt;li&gt;在Model Hub中搜索并下载GGUF格式模型（如Llama、Qwen、Mistral、Gemma）。&lt;/li&gt;
+    &lt;li&gt;打开Developer/Server标签页，加载模型，点击Start Server。&lt;/li&gt;
+    &lt;li&gt;默认暴露REST API于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;localhost:1234&lt;/code&gt;，完全兼容OpenAI的chat completions、completions、embeddings端点。&lt;/li&gt;
+  &lt;/ol&gt;
+
+  &lt;p&gt;&lt;strong&gt;适用场景&lt;/strong&gt;：非开发者、快速验证、单机使用。无需写一行代码。&lt;/p&gt;
+
+  &lt;h3 id=&quot;ai-model-gateway&quot;&gt;4. 自托管网关：AI Model Gateway&lt;/h3&gt;
+
+  &lt;p&gt;当你有多个本地模型或需要混合云路由时，需要一个网关来统一入口、做fallback、记录遥测数据。&lt;/p&gt;
+
+  &lt;p&gt;&lt;strong&gt;部署&lt;/strong&gt;（Go二进制，单文件）&lt;/p&gt;
+  &lt;div class=&quot;language-bash highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;c&quot;&gt;# 从GitHub Releases下载对应平台二进制&lt;/span&gt;
+./ai-model-gateway &lt;span class=&quot;nt&quot;&gt;--config&lt;/span&gt; config.yaml
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
+
+  &lt;p&gt;&lt;strong&gt;配置示例&lt;/strong&gt;（config.yaml）&lt;/p&gt;
+  &lt;div class=&quot;language-yaml highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;na&quot;&gt;routes&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
+  &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;primary&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;provider&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;ollama&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;base_url&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;http://localhost:11434/v1&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;model&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;llama3.3&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;weight&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;m&quot;&gt;1&lt;/span&gt;
+  &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;fallback&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;provider&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;vllm&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;base_url&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;http://localhost:8000/v1&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;model&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;llama3.3-70b&lt;/span&gt;
+    &lt;span class=&quot;na&quot;&gt;weight&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;m&quot;&gt;0&lt;/span&gt;
+&lt;span class=&quot;na&quot;&gt;telemetry&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
+  &lt;span class=&quot;na&quot;&gt;enabled&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;kc&quot;&gt;true&lt;/span&gt;
+  &lt;span class=&quot;na&quot;&gt;output&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;stdout&lt;/span&gt;
+&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
+
+  &lt;p&gt;网关暴露OpenAI兼容API于&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;localhost:8080&lt;/code&gt;，客户端只需改一个base_url即可享受路由、健康检查、自动回退。支持多租户隔离、预算控制、基准测试。&lt;/p&gt;
+
+  &lt;h2 id=&quot;section-2&quot;&gt;适合谁&lt;/h2&gt;
+
+  &lt;ul&gt;
+    &lt;li&gt;&lt;strong&gt;数据敏感团队&lt;/strong&gt;：金融、医疗、政务、法律等不能将数据传出本地的行业。&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;成本敏感团队&lt;/strong&gt;：高频调用API费用过高，用本地模型降低推理成本（尤其70B以下模型）。&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;安全工程师&lt;/strong&gt;：需要完全控制模型输入输出日志、审计、访问控制。&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;DevOps/SRE&lt;/strong&gt;：需要将AI推理纳入现有监控和部署流水线。&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;独立开发者/小团队&lt;/strong&gt;：用Ollama或LM Studio快速搭建个人助手、代码补全、文档分析。&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;p&gt;&lt;strong&gt;不适合&lt;/strong&gt;：&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;需要最新最强模型（如GPT-4o、Claude 3.5 Sonnet）且对延迟不敏感的场景。&lt;/li&gt;
+    &lt;li&gt;没有GPU或只有低端CPU的团队（推理速度可能无法接受）。&lt;/li&gt;
+    &lt;li&gt;需要多模态（图像、音频）且本地模型支持不完善的场景（目前本地多模态模型质量仍落后于云端）。&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;h2 id=&quot;section-3&quot;&gt;限制和注意事项&lt;/h2&gt;
+
+  &lt;ol&gt;
+    &lt;li&gt;&lt;strong&gt;硬件要求&lt;/strong&gt;：
+      &lt;ul&gt;
+        &lt;li&gt;7B模型至少需要8GB显存（FP16），70B模型需要80GB+显存。&lt;/li&gt;
+        &lt;li&gt;vLLM需要NVIDIA GPU（CUDA），AMD ROCm支持有限。&lt;/li&gt;
+        &lt;li&gt;CPU推理可用，但速度极慢（7B模型每秒1-2 token）。&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;模型质量&lt;/strong&gt;：
+      &lt;ul&gt;
+        &lt;li&gt;本地开源模型在复杂推理、指令遵循、多语言能力上仍落后于GPT-4等闭源模型。&lt;/li&gt;
+        &lt;li&gt;需要根据任务选择合适模型（如CodeLlama用于代码，Qwen用于中文）。&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;稳定性与运维&lt;/strong&gt;：
+      &lt;ul&gt;
+        &lt;li&gt;vLLM和Ollama在长时间运行下可能出现OOM，需配置自动重启和监控。&lt;/li&gt;
+        &lt;li&gt;网关本身是单点，需高可用部署（多副本+负载均衡）。&lt;/li&gt;
+        &lt;li&gt;模型更新需要手动拉取新版本，没有云端自动升级。&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;安全风险&lt;/strong&gt;：
+      &lt;ul&gt;
+        &lt;li&gt;本地部署不意味着自动安全：模型文件可能包含恶意内容（从不可信源下载时）。&lt;/li&gt;
+        &lt;li&gt;API暴露在内网仍需认证，建议使用API Key或OAuth代理。&lt;/li&gt;
+        &lt;li&gt;日志可能包含敏感数据，需配置脱敏或加密存储。&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;合规&lt;/strong&gt;：
+      &lt;ul&gt;
+        &lt;li&gt;即使本地部署，若使用受出口管制模型（如Llama 3在某些地区受限）仍需遵守许可证。&lt;/li&gt;
+        &lt;li&gt;中国《生成式人工智能服务管理暂行办法》要求对生成内容进行审核，本地部署仍需实现内容过滤。&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/li&gt;
+  &lt;/ol&gt;
+
+  &lt;h2 id=&quot;section-4&quot;&gt;我的判断&lt;/h2&gt;
+
+  &lt;p&gt;&lt;strong&gt;短期推荐组合&lt;/strong&gt;：&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;个人/小团队：Ollama + LM Studio（零成本起步，快速验证）。&lt;/li&gt;
+    &lt;li&gt;生产环境：vLLM（高吞吐） + AI Model Gateway（路由+监控） + 内容过滤中间件。&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;p&gt;&lt;strong&gt;长期趋势&lt;/strong&gt;：本地推理引擎正在快速追赶云端性能，vLLM的连续批处理和PagedAttention已经让70B模型在单卡A100上达到可用的吞吐。但模型质量差距仍需开源社区追赶。对于数据合规要求严格的团队，本地部署是唯一选择，且成本可控（电费远低于API调用费）。&lt;strong&gt;不要幻想本地模型能完全替代GPT-4&lt;/strong&gt;，但70%的日常任务（摘要、分类、代码生成、客服问答）本地模型已经足够。&lt;/p&gt;
+
+  &lt;p&gt;&lt;strong&gt;行动建议&lt;/strong&gt;：今天就可以在笔记本上装Ollama跑一个7B模型，把API base_url改成本地，看看你的应用是否还能正常工作。如果效果可接受，再考虑上vLLM和网关。&lt;/p&gt;
+
+  &lt;hr /&gt;
+
+  &lt;h2 id=&quot;english-brief&quot;&gt;English Brief&lt;/h2&gt;
+
+  &lt;p&gt;&lt;strong&gt;What it is&lt;/strong&gt;: A practical guide to deploying local LLMs using Ollama, vLLM, LM Studio, and a self-hosted gateway (AI Model Gateway). All tools expose OpenAI-compatible APIs, allowing drop-in replacement for hosted models.&lt;/p&gt;
+
+  &lt;p&gt;&lt;strong&gt;Why it matters&lt;/strong&gt;: Teams handling sensitive data cannot send everything to cloud APIs. Local deployment provides privacy, cost control, and full auditability. These tools make it feasible to run 7B–70B models on consumer or server GPUs.&lt;/p&gt;
+
+  &lt;p&gt;&lt;strong&gt;How to try&lt;/strong&gt;:&lt;/p&gt;
+  &lt;ul&gt;
+    &lt;li&gt;Ollama: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;brew install ollama&lt;/code&gt; → &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ollama pull llama3.3&lt;/code&gt; → &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ollama serve&lt;/code&gt; → change &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;base_url&lt;/code&gt; to &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;localhost:11434/v1&lt;/code&gt;.&lt;/li&gt;
+    &lt;li&gt;vLLM: &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;pip install vllm&lt;/code&gt; → start server with &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;python -m vllm.entrypoints.openai.api_server --model meta-llama/Llama-3.3-70B-Instruct&lt;/code&gt;.&lt;/li&gt;
+    &lt;li&gt;LM Studio: download GUI, load a GGUF model, click Start Server.&lt;/li&gt;
+    &lt;li&gt;Gateway: download AI Model Gateway binary, configure routes in YAML, run.&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;p&gt;&lt;strong&gt;Risks&lt;/strong&gt;: Requires GPU with sufficient VRAM (8GB+ for 7B, 80GB+ for 70B). Local model quality still lags behind GPT-4/Claude. Need to manage model updates, OOM, and security (API authentication, content filtering). Compliance with local AI regulations (e.g., China’s generative AI rules) still requires output moderation.&lt;/p&gt;
+
+  &lt;p&gt;&lt;strong&gt;Take&lt;/strong&gt;: Start with Ollama on a laptop today. If performance and quality meet your needs, scale to vLLM + gateway for production. Local AI is not a full replacement for top-tier cloud models, but it covers 70% of common use cases with full data control.&lt;/p&gt;
+
+&lt;/div&gt;
+
+&lt;hr /&gt;
+
+&lt;!-- English Version --&gt;
+&lt;div class=&quot;lang-en&quot;&gt;
+
+  &lt;h2 id=&quot;local-ai-deployment-guide-ollama-vllm-lm-studio--self-hosted-gateways-for-private-llm-operations&quot;&gt;Local AI Deployment Guide: Ollama, vLLM, LM Studio &amp;amp; Self-Hosted Gateways for Private LLM Operations&lt;/h2&gt;
+
+  &lt;h1 id=&quot;local-ai-deployment-guide-ollama-vllm-lm-studio--self-hosted-gateways-for-private-llm-operations-1&quot;&gt;Local AI Deployment Guide: Ollama, vLLM, LM Studio &amp;amp; Self-Hosted Gateways for Private LLM Operations&lt;/h1&gt;
+
+  &lt;h2 id=&quot;what-it-is&quot;&gt;What It Is&lt;/h2&gt;
+
+  &lt;p&gt;This guide covers the current landscape of tools for running large language models (LLMs) entirely on your own infrastructure—no data leaves your machine or network. The core stack includes:&lt;/p&gt;
+
+  &lt;ul&gt;
+    &lt;li&gt;&lt;strong&gt;Ollama&lt;/strong&gt; – CLI-first tool for pulling and running open models (Llama, Mistral, Qwen) with an OpenAI-compatible API on port 11434.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;vLLM&lt;/strong&gt; – Production-grade inference engine optimized for high throughput and tensor parallelism, exposing an OpenAI-compatible server on port 8000.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;LM Studio&lt;/strong&gt; – GUI-based desktop app that downloads GGUF models and starts a local OpenAI-compatible REST API with zero coding.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Self-hosted gateways&lt;/strong&gt; (e.g., AI Model Gateway, Routerly) – Go or Python-based proxies that route requests across multiple local or remote providers, handle fallback, telemetry, cost tracking, and multi-tenant isolation.&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;h2 id=&quot;why-it-matters-now&quot;&gt;Why It Matters Now&lt;/h2&gt;
+
+  &lt;p&gt;Three converging forces make local AI deployment urgent for many teams:&lt;/p&gt;
+
+  &lt;ol&gt;
+    &lt;li&gt;&lt;strong&gt;Data privacy regulations&lt;/strong&gt; – PIPL, GDPR, and internal compliance policies increasingly prohibit sending sensitive data to third-party API endpoints. Running models locally eliminates data egress entirely.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Cost control&lt;/strong&gt; – Token-based pricing for hosted models can spiral unpredictably. Local inference on your own GPUs or CPUs has a fixed hardware cost.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Latency and reliability&lt;/strong&gt; – Local inference avoids network hops and API outages. For real-time or high-frequency workloads, this is a hard requirement.&lt;/li&gt;
+  &lt;/ol&gt;
+
+  &lt;h2 id=&quot;practical-next-steps&quot;&gt;Practical Next Steps&lt;/h2&gt;
+
+  &lt;ol&gt;
+    &lt;li&gt;&lt;strong&gt;Choose your runtime&lt;/strong&gt; – For quick prototyping, start with Ollama (&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ollama pull llama3.3&lt;/code&gt; then &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;ollama serve&lt;/code&gt;). For production throughput, use vLLM with CUDA. For non-developers, LM Studio is the fastest path.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Point your client to localhost&lt;/strong&gt; – Change &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;base_url&lt;/code&gt; in your OpenAI SDK from &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;https://api.openai.com&lt;/code&gt; to &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;http://localhost:11434&lt;/code&gt; (Ollama) or &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;http://localhost:8000&lt;/code&gt; (vLLM). No code changes beyond the URL.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Add a gateway for operations&lt;/strong&gt; – Deploy AI Model Gateway or Routerly to add routing, fallback, telemetry, and budget enforcement across multiple local models or a hybrid of local + hosted providers.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Test with a compliance scenario&lt;/strong&gt; – Run a sample workload that would normally hit OpenAI, confirm no outbound traffic, and document the setup for audit.&lt;/li&gt;
+  &lt;/ol&gt;
+
+  &lt;h2 id=&quot;risks-and-limitations&quot;&gt;Risks and Limitations&lt;/h2&gt;
+
+  &lt;ul&gt;
+    &lt;li&gt;&lt;strong&gt;Model quality gap&lt;/strong&gt; – Open models (Llama 3, Qwen 2.5) are competitive but still lag behind GPT-4o or Claude 3.5 on complex reasoning and instruction following. Benchmark your specific use case.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Hardware requirements&lt;/strong&gt; – 7B-parameter models run on consumer GPUs (RTX 3090/4090) or even CPU with quantization. 70B+ models require multiple A100s or H100s. Quantization (GGUF, AWQ) reduces quality.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;Operational overhead&lt;/strong&gt; – You own the uptime, updates, and security patching. No SLA from a cloud provider.&lt;/li&gt;
+    &lt;li&gt;&lt;strong&gt;No automatic compliance&lt;/strong&gt; – Running locally does not automatically satisfy PIPL or GDPR. You still need to document data flows, access controls, and model governance.&lt;/li&gt;
+  &lt;/ul&gt;
+
+  &lt;h2 id=&quot;take&quot;&gt;Take&lt;/h2&gt;
+
+  &lt;p&gt;For teams that cannot send data to hosted models due to regulation, cost, or latency, the local stack is now production-ready for many workloads. Start with Ollama or LM Studio for evaluation, then graduate to vLLM + a self-hosted gateway for operational control. The trade-off is model quality and hardware cost—benchmark before committing. This is not a replacement for frontier models on complex tasks, but for privacy-sensitive, high-frequency, or latency-critical use cases, it is the right default.&lt;/p&gt;
+
+&lt;/div&gt;
+
+&lt;hr /&gt;
+
+&lt;h3 id=&quot;参考来源--sources&quot;&gt;参考来源 / Sources&lt;/h3&gt;
+
+&lt;ul&gt;
+  &lt;li&gt;&lt;a href=&quot;https://autoize.com/private-local-ai-with-open-llm-models&quot;&gt;Private, Local AI with Open LLM Models - Autoize&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://www.digitalapplied.com/blog/local-llm-deployment-privacy-guide-2025&quot;&gt;Local LLM Deployment: Privacy-First AI Complete Guide&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;
+    &lt;table&gt;
+      &lt;tbody&gt;
+        &lt;tr&gt;
+          &lt;td&gt;[How to Deploy OpenAI-Compatible Endpoints as Local LLM Servers&lt;/td&gt;
+          &lt;td&gt;LMSA](https://lmsa.app/blog/how-to-deploy-openai-compatible-endpoints-as-local-llm-servers)&lt;/td&gt;
+        &lt;/tr&gt;
+      &lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/SSC-STUDIO/Ai-Model-Gateway&quot;&gt;GitHub - SSC-STUDIO/Ai-Model-Gateway: Self-hosted LLM operations gateway for routing, fallback, telemetry, benchmarking, config publishing, updates, and rollbac&lt;/a&gt;&lt;/li&gt;
+  &lt;li&gt;&lt;a href=&quot;https://github.com/yenanjing/awesome-model-routing&quot;&gt;GitHub - yenanjing/awesome-model-routing: A curated list of awesome LLM/AI model routing frameworks, gateways, inference engines, and tools. ⭐ 53+ repos · GitHu&lt;/a&gt;&lt;/li&gt;
+&lt;/ul&gt;
+</content:encoded>
+    </item>
     
     <item>
       <title>2026中国数据出境合规：安全评估、标准合同与认证 — China Cross-Border Data Transfer Compliance: Security Assessments, Standard Contracts &amp; Certification in 2026</title>
@@ -7508,385 +7776,6 @@ with:
   &lt;li&gt;&lt;a href=&quot;https://github.com/mnfst/awesome-free-llm-apis&quot;&gt;mnfst/awesome-free-llm-apis - GitHub&lt;/a&gt;&lt;/li&gt;
   &lt;li&gt;&lt;a href=&quot;https://github.com/kilo-org/kilocode&quot;&gt;GitHub - Kilo-Org/kilocode: Kilo is the all-in-one agentic engineering …&lt;/a&gt;&lt;/li&gt;
   &lt;li&gt;&lt;a href=&quot;https://github.com/continuedev/continue&quot;&gt;continuedev/continue: open-source coding agent - GitHub&lt;/a&gt;&lt;/li&gt;
-&lt;/ul&gt;
-</content:encoded>
-    </item>
-    
-    <item>
-      <title>GitHub Actions DevSecOps：自动化SBOM、SAST与DAST安全扫描 — DevSecOps in GitHub Actions: Automating Security Scans for SBOM, SAST, and DAST</title>
-      <link>https://kylesking.github.io/ai-infosec-landing/infosec/2026/06/23/security-playbook-2.html</link>
-      <guid isPermaLink="true">https://kylesking.github.io/ai-infosec-landing/infosec/2026/06/23/security-playbook-2.html</guid>
-      <pubDate>Tue, 23 Jun 2026 17:56:16 +0800</pubDate>
-      <dc:creator>東情局 / DONG INTEL BUREAU</dc:creator>
-      <category domain="category">infosec</category>
-      <category domain="content_type">Defensive Playbook</category>
-      <category domain="tag">DevSecOps</category><category domain="tag">GitHub Actions</category><category domain="tag">SBOM</category><category domain="tag">SAST</category><category domain="tag">DAST</category>
-      <description>本文介绍如何在GitHub Actions中集成SBOM生成（Syft）、SAST（CodeQL）和DAST（OWASP ZAP），实现早期漏洞检测。提供可落地的CI/CD工作流，并讨论误报、性能开销与合规风险。&#10;&#10;This playbook covers how to integrate SBOM generation (Syft), SAST (CodeQL), and DAST (OWASP ZAP) into GitHub Actions for early vulnerability detection. It provides actionable workflows and addresses false positives, performance overhead, and compliance risks.</description>
-      <content:encoded>&lt;!-- Chinese Version --&gt;
-&lt;div class=&quot;lang-cn&quot;&gt;
-
-  &lt;h2 id=&quot;github-actions-devsecopssbomsastdast&quot;&gt;GitHub Actions DevSecOps：自动化SBOM、SAST与DAST安全扫描&lt;/h2&gt;
-
-  &lt;h1 id=&quot;github-actions-devsecopssbomsastdast-1&quot;&gt;GitHub Actions DevSecOps：自动化SBOM、SAST与DAST安全扫描&lt;/h1&gt;
-
-  &lt;h2 id=&quot;section&quot;&gt;风险是什么&lt;/h2&gt;
-
-  &lt;p&gt;现代软件供应链攻击正在快速上升。2025年，超过70%的企业代码库包含至少一个已知漏洞的开源依赖，而供应链攻击（如依赖混淆、恶意包投毒、CI/CD管道劫持）已成为攻击者最青睐的入口之一。&lt;/p&gt;
-
-  &lt;p&gt;核心风险有三层：&lt;/p&gt;
-
-  &lt;ol&gt;
-    &lt;li&gt;&lt;strong&gt;依赖层&lt;/strong&gt;：你不知道你的代码里用了什么，更不知道这些依赖有没有已知漏洞。没有SBOM（软件物料清单），你连“用了什么”都说不清。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;代码层&lt;/strong&gt;：开发者在代码中引入的安全缺陷（SQL注入、XSS、硬编码密钥）在合并前未被发现，直接流入生产。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;运行时层&lt;/strong&gt;：应用上线后，攻击面暴露在互联网上，但团队从未对运行中的应用做过动态扫描。&lt;/li&gt;
-  &lt;/ol&gt;
-
-  &lt;p&gt;这三个风险叠加，意味着你的CI/CD管道可能正在安全地交付不安全的软件。&lt;/p&gt;
-
-  &lt;h2 id=&quot;section-1&quot;&gt;谁会受影响&lt;/h2&gt;
-
-  &lt;ul&gt;
-    &lt;li&gt;&lt;strong&gt;开发团队&lt;/strong&gt;：每天提交代码，但缺乏自动化安全检测手段。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;DevOps/SRE团队&lt;/strong&gt;：维护CI/CD管道，需要在不拖慢交付的前提下嵌入安全扫描。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;安全工程师&lt;/strong&gt;：需要从海量告警中筛选真正需要修复的漏洞。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;合规团队&lt;/strong&gt;：需要满足PIPL、CSL、MLPS 2.0、EU AI Act、SOC 2等对软件供应链透明度的要求。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;独立开发者/小团队&lt;/strong&gt;：没有专职安全人员，但同样面临供应链攻击风险。&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;p&gt;&lt;strong&gt;不适合谁&lt;/strong&gt;：已经拥有成熟商业级AST平台（如Snyk、Checkmarx、Veracode）且管道集成完善的团队。本文方案是开源/低成本替代方案，适合从零搭建或补充现有流程。&lt;/p&gt;
-
-  &lt;h2 id=&quot;section-2&quot;&gt;怎么检查&lt;/h2&gt;
-
-  &lt;h3 id=&quot;sbom&quot;&gt;第一步：生成SBOM&lt;/h3&gt;
-
-  &lt;p&gt;SBOM是供应链安全的基础。没有SBOM，你无法知道依赖树的全貌。&lt;/p&gt;
-
-  &lt;p&gt;&lt;strong&gt;推荐工具：Syft（Anchore开源项目）&lt;/strong&gt;&lt;/p&gt;
-
-  &lt;p&gt;在GitHub Actions中集成：&lt;/p&gt;
-
-  &lt;div class=&quot;language-yaml highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Generate SBOM&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;anchore/sbom-action@v0&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;with&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;path&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;./&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;format&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;cyclonedx-json&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;output-file&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;sbom.cdx.json&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
-
-  &lt;p&gt;检查要点：&lt;/p&gt;
-  &lt;ul&gt;
-    &lt;li&gt;生成的SBOM是否包含所有直接和传递依赖？&lt;/li&gt;
-    &lt;li&gt;格式是否为CycloneDX或SPDX（行业标准）？&lt;/li&gt;
-    &lt;li&gt;是否包含版本号和许可证信息？&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;h3 id=&quot;sast&quot;&gt;第二步：SAST静态扫描&lt;/h3&gt;
-
-  &lt;p&gt;SAST在代码编写阶段发现安全缺陷，实现“左移”。&lt;/p&gt;
-
-  &lt;p&gt;&lt;strong&gt;推荐工具：CodeQL（GitHub原生）&lt;/strong&gt;&lt;/p&gt;
-
-  &lt;div class=&quot;language-yaml highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Initialize CodeQL&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;github/codeql-action/init@v3&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;with&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;languages&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;python, javascript&lt;/span&gt;
-&lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Perform CodeQL Analysis&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;github/codeql-action/analyze@v3&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
-
-  &lt;p&gt;检查要点：&lt;/p&gt;
-  &lt;ul&gt;
-    &lt;li&gt;是否覆盖了所有主要语言？&lt;/li&gt;
-    &lt;li&gt;是否配置了&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;security-and-quality&lt;/code&gt;查询套件（比默认更全面）？&lt;/li&gt;
-    &lt;li&gt;是否在PR级别设置了门禁（阻断含Critical漏洞的PR合并）？&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;h3 id=&quot;dast&quot;&gt;第三步：DAST动态扫描&lt;/h3&gt;
-
-  &lt;p&gt;DAST在应用运行后扫描，发现运行时安全问题。&lt;/p&gt;
-
-  &lt;p&gt;&lt;strong&gt;推荐工具：OWASP ZAP&lt;/strong&gt;&lt;/p&gt;
-
-  &lt;div class=&quot;language-yaml highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;ZAP Scan&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;zaproxy/action-full-scan@v0.10.0&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;with&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;target&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&apos;&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;https://staging.example.com&apos;&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;rules_file_name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&apos;&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;.zap/rules.tsv&apos;&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;cmd_options&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&apos;&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;-a&apos;&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
-
-  &lt;p&gt;检查要点：&lt;/p&gt;
-  &lt;ul&gt;
-    &lt;li&gt;是否有可访问的staging环境？&lt;/li&gt;
-    &lt;li&gt;是否配置了排除规则（避免扫描注销/删除功能）？&lt;/li&gt;
-    &lt;li&gt;是否设置了告警阈值（避免因低危告警阻塞管道）？&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;h2 id=&quot;section-3&quot;&gt;怎么修 / 怎么接入流程&lt;/h2&gt;
-
-  &lt;h3 id=&quot;section-4&quot;&gt;完整工作流示例&lt;/h3&gt;
-
-  &lt;p&gt;在&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;.github/workflows/security-scan.yml&lt;/code&gt;中：&lt;/p&gt;
-
-  &lt;div class=&quot;language-yaml highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;DevSecOps Pipeline&lt;/span&gt;
-&lt;span class=&quot;na&quot;&gt;on&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;push&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;branches&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;pi&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;main&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;nv&quot;&gt;develop&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;]&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;pull_request&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;branches&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;pi&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;main&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;]&lt;/span&gt;
-
-&lt;span class=&quot;na&quot;&gt;jobs&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;sbom&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;runs-on&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;ubuntu-latest&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;steps&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-      &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;actions/checkout@v4&lt;/span&gt;
-      &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Generate SBOM&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;anchore/sbom-action@v0&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;with&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;path&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;./&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;format&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;cyclonedx-json&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;output-file&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;sbom.cdx.json&lt;/span&gt;
-      &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Upload SBOM&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;actions/upload-artifact@v4&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;with&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;sbom&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;path&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;sbom.cdx.json&lt;/span&gt;
-
-  &lt;span class=&quot;na&quot;&gt;sast&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;runs-on&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;ubuntu-latest&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;steps&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-      &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;actions/checkout@v4&lt;/span&gt;
-      &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Initialize CodeQL&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;github/codeql-action/init@v3&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;with&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;languages&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;python&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;queries&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;security-and-quality&lt;/span&gt;
-      &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Autobuild&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;github/codeql-action/autobuild@v3&lt;/span&gt;
-      &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Perform CodeQL Analysis&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;github/codeql-action/analyze@v3&lt;/span&gt;
-
-  &lt;span class=&quot;na&quot;&gt;dast&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;needs&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;pi&quot;&gt;[&lt;/span&gt;&lt;span class=&quot;nv&quot;&gt;sbom&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;,&lt;/span&gt; &lt;span class=&quot;nv&quot;&gt;sast&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;]&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;runs-on&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;ubuntu-latest&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;steps&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-      &lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;ZAP Scan&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;zaproxy/action-full-scan@v0.10.0&lt;/span&gt;
-        &lt;span class=&quot;na&quot;&gt;with&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;target&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s1&quot;&gt;&apos;&lt;/span&gt;&lt;span class=&quot;s&quot;&gt;https://staging-$.example.com&apos;&lt;/span&gt;
-          &lt;span class=&quot;na&quot;&gt;allow_issue_writing&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;kc&quot;&gt;false&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
-
-  &lt;h3 id=&quot;section-5&quot;&gt;修复优先级&lt;/h3&gt;
-
-  &lt;ol&gt;
-    &lt;li&gt;&lt;strong&gt;SBOM告警&lt;/strong&gt;：使用&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;grype&lt;/code&gt;（与Syft同属Anchore生态）扫描SBOM中的漏洞，按CVSS评分排序修复。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;SAST告警&lt;/strong&gt;：CodeQL结果按&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;error&lt;/code&gt;/&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;warning&lt;/code&gt;分级，Critical和High必须阻断PR合并。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;DAST告警&lt;/strong&gt;：ZAP结果中，仅High和Critical阻断管道，Medium和Low作为工单跟踪。&lt;/li&gt;
-  &lt;/ol&gt;
-
-  &lt;h3 id=&quot;section-6&quot;&gt;中国合规特别要求&lt;/h3&gt;
-
-  &lt;ul&gt;
-    &lt;li&gt;&lt;strong&gt;PIPL/CSL&lt;/strong&gt;：SBOM中需记录个人信息处理模块的依赖关系，确保不引入未经安全评估的第三方SDK。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;MLPS 2.0&lt;/strong&gt;：SAST和DAST结果需作为等保测评的“安全开发”证据留存。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;CAC数据出境&lt;/strong&gt;：如果SBOM显示使用了跨境数据处理的依赖（如海外日志SDK），需触发数据出境安全评估流程。&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;h2 id=&quot;section-7&quot;&gt;注意事项&lt;/h2&gt;
-
-  &lt;h3 id=&quot;section-8&quot;&gt;工具限制&lt;/h3&gt;
-
-  &lt;table&gt;
-    &lt;thead&gt;
-      &lt;tr&gt;
-        &lt;th&gt;工具&lt;/th&gt;
-        &lt;th&gt;已知限制&lt;/th&gt;
-        &lt;th&gt;误报/漏报&lt;/th&gt;
-      &lt;/tr&gt;
-    &lt;/thead&gt;
-    &lt;tbody&gt;
-      &lt;tr&gt;
-        &lt;td&gt;Syft&lt;/td&gt;
-        &lt;td&gt;不扫描运行时依赖，仅分析文件系统&lt;/td&gt;
-        &lt;td&gt;低误报，但可能漏掉动态加载的包&lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr&gt;
-        &lt;td&gt;CodeQL&lt;/td&gt;
-        &lt;td&gt;对动态语言（Python/JS）覆盖较好，对C++/Go的复杂模板可能漏报&lt;/td&gt;
-        &lt;td&gt;中等误报率，需要人工确认&lt;/td&gt;
-      &lt;/tr&gt;
-      &lt;tr&gt;
-        &lt;td&gt;ZAP&lt;/td&gt;
-        &lt;td&gt;仅扫描HTTP接口，不覆盖gRPC/WebSocket&lt;/td&gt;
-        &lt;td&gt;高误报率，需要配置排除规则&lt;/td&gt;
-      &lt;/tr&gt;
-    &lt;/tbody&gt;
-  &lt;/table&gt;
-
-  &lt;h3 id=&quot;section-9&quot;&gt;运营风险&lt;/h3&gt;
-
-  &lt;ul&gt;
-    &lt;li&gt;&lt;strong&gt;管道时间膨胀&lt;/strong&gt;：全量SAST扫描可能增加5-15分钟构建时间。建议SAST在PR级别运行，DAST在合并后运行。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;告警疲劳&lt;/strong&gt;：ZAP默认规则集会产生大量Low/Info告警。必须配置&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;rules_file_name.tsv&lt;/code&gt;排除噪音。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;假阳性处理&lt;/strong&gt;：不要直接忽略，应创建&lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;.codeql/codeql-config.yml&lt;/code&gt;定义suppression规则并附上理由。&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;h3 id=&quot;section-10&quot;&gt;安全风险&lt;/h3&gt;
-
-  &lt;ul&gt;
-    &lt;li&gt;&lt;strong&gt;DAST扫描目标&lt;/strong&gt;：绝不要对生产环境运行ZAP全量扫描，可能导致数据污染或服务中断。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;凭证管理&lt;/strong&gt;：扫描工具中不要硬编码API密钥，使用GitHub Secrets注入。&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;SBOM泄露&lt;/strong&gt;：SBOM文件可能暴露内部包名和版本号，上传到公开仓库前需确认。&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;h2 id=&quot;section-11&quot;&gt;我的判断&lt;/h2&gt;
-
-  &lt;p&gt;&lt;strong&gt;GitHub Actions + 开源工具链（Syft + CodeQL + ZAP）是目前中小团队性价比最高的DevSecOps入门方案。&lt;/strong&gt; 它不需要额外预算，不需要专用服务器，完全在GitHub生态内运行。&lt;/p&gt;
-
-  &lt;p&gt;但必须清醒认识到：这套方案是“安全基线”而非“安全终点”。&lt;/p&gt;
-
-  &lt;ul&gt;
-    &lt;li&gt;如果你处理的是重要数据（CIIO、重要数据、跨境数据），这套方案远远不够——你需要商业级SCA工具、IAST运行时监控、以及定期的渗透测试。&lt;/li&gt;
-    &lt;li&gt;如果你在合规审计场景下，开源工具的告警报告可能不被审计师接受——需要额外整理和解释。&lt;/li&gt;
-    &lt;li&gt;如果你团队超过50人，建议评估Snyk、Checkmarx或Semgrep的商业版，它们提供更好的策略管理和告警去重。&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;p&gt;&lt;strong&gt;我的建议&lt;/strong&gt;：今天就开始。在现有CI管道中加一个SBOM生成步骤，只需要5分钟。然后逐步加入SAST和DAST。不要追求完美，先跑起来，再优化。&lt;/p&gt;
-
-  &lt;hr /&gt;
-
-  &lt;h2 id=&quot;english-brief&quot;&gt;English Brief&lt;/h2&gt;
-
-  &lt;p&gt;&lt;strong&gt;Risk&lt;/strong&gt;: Modern software supply chain attacks exploit unknown dependencies, code-level vulnerabilities, and runtime exposure. Without automated SBOM, SAST, and DAST in CI/CD, teams ship insecure software blindly.&lt;/p&gt;
-
-  &lt;p&gt;&lt;strong&gt;Affected Teams&lt;/strong&gt;: Developers, DevOps/SRE, security engineers, compliance teams, and indie hackers. Not for teams already using enterprise AST platforms (Snyk, Checkmarx).&lt;/p&gt;
-
-  &lt;p&gt;&lt;strong&gt;Checklist&lt;/strong&gt;:&lt;/p&gt;
-  &lt;ol&gt;
-    &lt;li&gt;&lt;strong&gt;SBOM&lt;/strong&gt;: Use &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;anchore/sbom-action&lt;/code&gt; to generate CycloneDX JSON.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;SAST&lt;/strong&gt;: Use &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;github/codeql-action&lt;/code&gt; with &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;security-and-quality&lt;/code&gt; queries.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;DAST&lt;/strong&gt;: Use &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;zaproxy/action-full-scan&lt;/code&gt; on staging environment.&lt;/li&gt;
-  &lt;/ol&gt;
-
-  &lt;p&gt;&lt;strong&gt;Remediation Workflow&lt;/strong&gt;:&lt;/p&gt;
-  &lt;ul&gt;
-    &lt;li&gt;Block PR merge on CodeQL Critical/High findings.&lt;/li&gt;
-    &lt;li&gt;Use &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;grype&lt;/code&gt; to scan SBOM for CVSS-scored vulnerabilities.&lt;/li&gt;
-    &lt;li&gt;Configure ZAP rule exclusions to reduce noise.&lt;/li&gt;
-    &lt;li&gt;For China compliance (PIPL/CSL/MLPS 2.0): retain scan artifacts as audit evidence; trigger data export assessment if SBOM reveals cross-border dependencies.&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;p&gt;&lt;strong&gt;Caveats&lt;/strong&gt;:&lt;/p&gt;
-  &lt;ul&gt;
-    &lt;li&gt;Syft misses runtime-loaded packages.&lt;/li&gt;
-    &lt;li&gt;CodeQL has moderate false positive rate.&lt;/li&gt;
-    &lt;li&gt;ZAP produces high noise; must configure exclusion rules.&lt;/li&gt;
-    &lt;li&gt;Never run DAST on production.&lt;/li&gt;
-    &lt;li&gt;SBOM files may leak internal package names.&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;p&gt;&lt;strong&gt;Take&lt;/strong&gt;: This open-source stack (Syft + CodeQL + ZAP) is the most cost-effective DevSecOps baseline for small-to-medium teams. It’s a starting point, not a final solution. For critical data or compliance-heavy environments, upgrade to commercial tools. Start today: add SBOM generation to your pipeline in 5 minutes.&lt;/p&gt;
-
-&lt;/div&gt;
-
-&lt;hr /&gt;
-
-&lt;!-- English Version --&gt;
-&lt;div class=&quot;lang-en&quot;&gt;
-
-  &lt;h2 id=&quot;devsecops-in-github-actions-automating-security-scans-for-sbom-sast-and-dast&quot;&gt;DevSecOps in GitHub Actions: Automating Security Scans for SBOM, SAST, and DAST&lt;/h2&gt;
-
-  &lt;h1 id=&quot;devsecops-in-github-actions-automating-security-scans-for-sbom-sast-and-dast-1&quot;&gt;DevSecOps in GitHub Actions: Automating Security Scans for SBOM, SAST, and DAST&lt;/h1&gt;
-
-  &lt;h2 id=&quot;what-it-is&quot;&gt;What It Is&lt;/h2&gt;
-
-  &lt;p&gt;DevSecOps in GitHub Actions means embedding security scanning directly into your CI/CD pipeline using GitHub’s native automation. The three core scan types are:&lt;/p&gt;
-
-  &lt;ul&gt;
-    &lt;li&gt;&lt;strong&gt;SBOM (Software Bill of Materials)&lt;/strong&gt;: Generates an inventory of all open-source components and dependencies in your application. Tools like Syft, Trivy, and Docker Scout produce machine-readable lists (SPDX, CycloneDX) for vulnerability tracking and compliance.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;SAST (Static Application Security Testing)&lt;/strong&gt;: Scans source code without executing it. GitHub’s CodeQL is the primary option, with community alternatives like ESLint security plugins and Bandit for Python.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;DAST (Dynamic Application Security Testing)&lt;/strong&gt;: Tests running applications for vulnerabilities. OWASP ZAP is the leading open-source tool, with GitHub Actions wrappers for API scanning and full web app testing.&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;h2 id=&quot;why-it-matters-now&quot;&gt;Why It Matters Now&lt;/h2&gt;
-
-  &lt;p&gt;Software supply chain attacks are accelerating. The US Executive Order 14028 and global regulations increasingly require SBOM generation. GitHub Actions makes these scans frictionless—triggering automatically on every push or pull request without separate infrastructure. Teams that skip automated security scanning in CI/CD are shipping blind, often discovering vulnerabilities only after production deployment or audit.&lt;/p&gt;
-
-  &lt;h2 id=&quot;practical-next-steps&quot;&gt;Practical Next Steps&lt;/h2&gt;
-
-  &lt;ol&gt;
-    &lt;li&gt;&lt;strong&gt;Add SBOM generation&lt;/strong&gt; to your build workflow using &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;anchore/sbom-action&lt;/code&gt; or &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;aquasecurity/trivy-action&lt;/code&gt;. Output CycloneDX or SPDX format and store artifacts for audit trails.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;Enable CodeQL&lt;/strong&gt; via GitHub’s built-in action. Configure it for your language (JavaScript, Python, Java, etc.) and set it to run on every push and pull request.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;Add a DAST scan&lt;/strong&gt; for web applications using &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;zaproxy/action-api-scan&lt;/code&gt; for REST APIs or &lt;code class=&quot;language-plaintext highlighter-rouge&quot;&gt;zaproxy/action-full-scan&lt;/code&gt; for full web apps. Run this after deployment to a staging environment.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;Use Dependabot&lt;/strong&gt; (GitHub-native) or Renovate to automate dependency updates and alert on known vulnerabilities.&lt;/li&gt;
-  &lt;/ol&gt;
-
-  &lt;p&gt;Example minimal workflow snippet for a Node.js project:&lt;/p&gt;
-
-  &lt;div class=&quot;language-yaml highlighter-rouge&quot;&gt;&lt;div class=&quot;highlight&quot;&gt;&lt;pre class=&quot;highlight&quot;&gt;&lt;code&gt;&lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Generate SBOM&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;anchore/sbom-action@v0&lt;/span&gt;
-&lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Initialize CodeQL&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;github/codeql-action/init@v2&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;with&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt;
-    &lt;span class=&quot;na&quot;&gt;languages&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;javascript&lt;/span&gt;
-&lt;span class=&quot;pi&quot;&gt;-&lt;/span&gt; &lt;span class=&quot;na&quot;&gt;name&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;Perform CodeQL Analysis&lt;/span&gt;
-  &lt;span class=&quot;na&quot;&gt;uses&lt;/span&gt;&lt;span class=&quot;pi&quot;&gt;:&lt;/span&gt; &lt;span class=&quot;s&quot;&gt;github/codeql-action/analyze@v2&lt;/span&gt;
-&lt;/code&gt;&lt;/pre&gt;&lt;/div&gt;  &lt;/div&gt;
-
-  &lt;h2 id=&quot;risks-and-operational-notes&quot;&gt;Risks and Operational Notes&lt;/h2&gt;
-
-  &lt;ul&gt;
-    &lt;li&gt;&lt;strong&gt;False positives&lt;/strong&gt; are common in SAST and DAST. Triage results and tune rules to avoid alert fatigue. Do not block builds on every finding—use severity thresholds.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;SBOM tools produce flat lists&lt;/strong&gt; of vulnerabilities without cloud or runtime context. They are developer-level artifacts, not production security assessments. Pair with runtime scanners (e.g., Wiz, KubeClarity) for actionable insights.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;DAST scans can break staging environments&lt;/strong&gt; or trigger rate limits. Run them against isolated test instances, not production.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;Pipeline slowdown&lt;/strong&gt; is real. Run scans in parallel where possible and cache dependencies to avoid rebuilding SBOMs on every commit.&lt;/li&gt;
-    &lt;li&gt;&lt;strong&gt;GitHub Actions minutes&lt;/strong&gt; are consumed by scans. For large repos, consider running full scans on schedule (nightly) and quick scans on PRs.&lt;/li&gt;
-  &lt;/ul&gt;
-
-  &lt;h2 id=&quot;take&quot;&gt;Take&lt;/h2&gt;
-
-  &lt;p&gt;Every team shipping code on GitHub should implement at minimum SBOM generation and CodeQL scanning. These are free, built-in, and take less than an hour to configure. DAST is valuable but requires a running environment—start with API scanning if you have REST endpoints. The cost of not scanning is higher than the cost of false positives or pipeline delays. Automate now, tune later.&lt;/p&gt;
-
-&lt;/div&gt;
-
-&lt;hr /&gt;
-
-&lt;h3 id=&quot;参考来源--sources&quot;&gt;参考来源 / Sources&lt;/h3&gt;
-
-&lt;ul&gt;
-  &lt;li&gt;
-    &lt;table&gt;
-      &lt;tbody&gt;
-        &lt;tr&gt;
-          &lt;td&gt;[DevSecOps Tutorial for Beginners&lt;/td&gt;
-          &lt;td&gt;CI Pipeline with GitHub Actions and Docker Scout](https://www.youtube.com/watch?v=gLJdrXPn0ns)&lt;/td&gt;
-        &lt;/tr&gt;
-      &lt;/tbody&gt;
-    &lt;/table&gt;
-  &lt;/li&gt;
-  &lt;li&gt;
-    &lt;table&gt;
-      &lt;tbody&gt;
-        &lt;tr&gt;
-          &lt;td&gt;[DevSecOps with GitHub Action and SaaS Tools&lt;/td&gt;
-          &lt;td&gt;cicd-github-action-example](https://judebantony.github.io/cicd-github-action-example)&lt;/td&gt;
-        &lt;/tr&gt;
-      &lt;/tbody&gt;
-    &lt;/table&gt;
-  &lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://devsecopsschool.com/blog/github-actions-in-devsecops-a-comprehensive-tutorial&quot;&gt;GitHub Actions in DevSecOps: A Comprehensive Tutorial - DevSecOps School&lt;/a&gt;&lt;/li&gt;
-  &lt;li&gt;
-    &lt;table&gt;
-      &lt;tbody&gt;
-        &lt;tr&gt;
-          &lt;td&gt;[Guide to SBOM Tools: 5 Picks for Enterprise Security Teams&lt;/td&gt;
-          &lt;td&gt;Wiz](https://www.wiz.io/academy/application-security/top-open-source-sbom-tools)&lt;/td&gt;
-        &lt;/tr&gt;
-      &lt;/tbody&gt;
-    &lt;/table&gt;
-  &lt;/li&gt;
-  &lt;li&gt;&lt;a href=&quot;https://github.com/bureado/awesome-software-supply-chain-security&quot;&gt;bureado/awesome-software-supply-chain-security - GitHub&lt;/a&gt;&lt;/li&gt;
 &lt;/ul&gt;
 </content:encoded>
     </item>
