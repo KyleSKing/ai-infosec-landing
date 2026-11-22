@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Web应用与API安全防御实操手册 | 東情局 · DONG INTEL BUREAU</title>
+  <meta name="description" content="面向产品团队的API授权测试、安全头加固和Cookie安全配置实操清单，涵盖CI/CD集成步骤、工具局限性和运维风险提示。">
+  <link rel="icon" type="image/svg+xml" href="/ai-infosec-landing/assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="/ai-infosec-landing/assets/img/avatar.jpg">
+  <meta name="theme-color" content="#05070a">
+  <meta name="msapplication-TileColor" content="#05070a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/ai-infosec-landing/assets/css/main.css?v=radar-dot-brightness-v1">
+  <link rel="alternate" type="application/rss+xml" title="東情局 · DONG INTEL BUREAU RSS" href="https://kylesking.github.io/ai-infosec-landing/feed.xml">
+  <link rel="canonical" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html">
+  <link rel="alternate" hreflang="en" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html">
+  <link rel="alternate" hreflang="x-default" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html">
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Web Api Defense | 東情局 · DONG INTEL BUREAU</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Web Api Defense" />
+<meta name="author" content="東情局 / DONG INTEL BUREAU" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="Weekly AI, Security &amp; Compliance Practical Intelligence — 中英双语实用技术情报" />
+<meta name="twitter:description" property="og:description" content="Weekly AI, Security &amp; Compliance Practical Intelligence — 中英双语实用技术情报" />
+<link rel="canonical" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html" />
+<meta property="og:url" content="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html" />
+<meta property="og:site_name" content="東情局 · DONG INTEL BUREAU" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-11-23T05:38:40+08:00" />
+<meta property="article:modified_time" content="2026-11-23T05:38:40+08:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Web Api Defense" />
+<meta name="twitter:site" content="@dongintbureau" />
+<meta name="twitter:creator" content="@東情局 / DONG INTEL BUREAU" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"東情局 / DONG INTEL BUREAU"},"dateModified":"2026-11-23T05:38:40+08:00","datePublished":"2026-11-23T05:38:40+08:00","description":"Weekly AI, Security \u0026amp; Compliance Practical Intelligence — 中英双语实用技术情报","headline":"Web Api Defense","mainEntityOfPage":{"@type":"WebPage","@id":"https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://kylesking.github.io/ai-infosec-landing/assets/img/avatar.jpg"},"name":"東情局 / DONG INTEL BUREAU"},"url":"https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+    <!-- _includes/seo-article.html — Article JSON-LD for post pages. --><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Web应用与API安全防御实操手册",
+  "alternativeHeadline": "Web App & API Security Controls: A Defensive Playbook for Product Teams",
+  "datePublished": "2026-11-23T05:38:40+08:00",
+  "dateModified": "2026-11-23T05:38:40+08:00",
+  "author": {
+    "@type": "Organization",
+    "name": "東情局 / DONG INTEL BUREAU",
+    "url": "https://KyleSKing.github.io/ai-infosec-landing"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "東情局",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://KyleSKing.github.io/ai-infosec-landing/assets/img/avatar.jpg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/23/web-api-defense.html"
+  },
+  "inLanguage": ["zh-CN", "en"],
+  "keywords": "API Security,BOLA,Security Headers,DevSecOps,Web Security",
+  "articleSection": "Defensive Playbook",
+  "description": "面向产品团队的API授权测试、安全头加固和Cookie安全配置实操清单，涵盖CI/CD集成步骤、工具局限性和运维风险提示。"
+}</script><meta property="og:image" content="https://KyleSKing.github.io/ai-infosec-landing/assets/img/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://KyleSKing.github.io/ai-infosec-landing/assets/img/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+
+  
+  <meta name="generator" content="Jekyll + Supabase">
+  <script>
+    window.SUPABASE_CONFIG = {
+      url: "https://vncoryzptkkxozjeitbz.supabase.co",
+      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuY29yeXpwdGtreG96amVpdGJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzE3NjAsImV4cCI6MjEwMzMwNzc2MH0.mw8ZKAYMVVzgRbTTeDY6RLD24K2gBgMX96bcSJ4RzNA"
+    };
+  </script>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="site-bg" aria-hidden="true">
+  <div class="grid-layer"></div>
+  <div class="scan-layer"></div>
+  <div class="orb orb-cyan"></div>
+  <div class="orb orb-violet"></div>
+</div>
+
+<header class="site-header">
+  <nav class="nav" aria-label="Primary navigation">
+    <a href="/ai-infosec-landing/" class="logo" aria-label="東情局首页">
+      <div class="logo-mark"><span></span></div>
+      <div>
+        <div class="logo-text">東情局</div>
+        <div class="logo-sub">DONG INTEL BUREAU</div>
+      </div>
+    </a>
+
+    <div class="nav-cats" aria-label="Category filters">
+      <button class="cat-btn active" data-cat="all">
+        <span class="zh">全部情报</span><span class="en">All Intel</span>
+      </button>
+      <button class="cat-btn" data-cat="ai">
+        <span class="zh">AI</span><span class="en">AI</span>
+      </button>
+      <button class="cat-btn" data-cat="infosec">
+        <span class="zh">安全合规</span><span class="en">Security</span>
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <div class="live-pill" title="Live signal monitoring">
+        <div class="live-dot"></div>
+        <span>LIVE</span>
+      </div>
+      <div class="lang-toggle" aria-label="Language switcher">
+        <button class="lang-opt active" data-lang="zh">中文</button>
+        <button class="lang-opt" data-lang="en">EN</button>
+        <button class="lang-opt" data-lang="bi">双语</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+  <div class="post-wrap">
+  <div class="brief-label">INTELLIGENCE BRIEF</div>
+
+  <article class="post-head">
+    <div class="post-agency">東情局 / DONG INTEL BUREAU</div>
+    <div class="post-head-meta">
+      <span class="cat-chip chip-sec">INFOSEC</span>
+      
+      <span class="type-chip"><span class="zh">防御实操</span><span class="en">Defensive Playbook</span></span>
+      
+      <span class="art-date">2026.11.23</span>
+    </div>
+
+    <h1 class="post-title-cn zh">Web应用与API安全防御实操手册</h1>
+    <h1 class="post-title-en en">Web App & API Security Controls: A Defensive Playbook for Product Teams</h1>
+
+    <div class="post-summary">
+      <div class="summary-label">EXECUTIVE SUMMARY</div>
+      <p class="zh">面向产品团队的API授权测试、安全头加固和Cookie安全配置实操清单，涵盖CI/CD集成步骤、工具局限性和运维风险提示。</p>
+      <p class="en">A practical checklist covering API authorization testing, security headers, and cookie hardening for modern product teams. Includes CI/CD integration steps, tool limitations, and operational risk notes.</p>
+    </div>
+
+    <div class="post-tags-row">
+      <span class="tag">API Security</span><span class="tag">BOLA</span><span class="tag">Security Headers</span><span class="tag">DevSecOps</span><span class="tag">Web Security</span>
+    </div>
+  </article>
+
+  <div class="lang-switcher">
+    <button class="lsw-btn active" data-target="cn"><span class="zh">中文简报</span><span class="en">Chinese</span></button>
+    <button class="lsw-btn" data-target="en"><span class="zh">英文简报</span><span class="en">English</span></button>
+    <button class="lsw-btn" data-target="both"><span class="zh">双语</span><span class="en">Bilingual</span></button>
+  </div>
+
+  <div class="post-body post-content">
+    <!-- Chinese Version -->
+<div class="lang-cn">
+
+  <h2 id="webapi">Web应用与API安全防御实操手册</h2>
+
+  <h1 id="webapi-1">Web应用与API安全防御实操手册</h1>
+
+  <h2 id="section">风险是什么</h2>
+
+  <p>现代Web应用和API是攻击者的主要目标。OWASP API Security Top 10中，<strong>BOLA（对象级授权失效）</strong> 和 <strong>BFLA（功能级授权失效）</strong> 长期占据前两位。真实案例中，攻击者通过枚举顺序ID、切换HTTP方法、利用未文档化的影子API，就能获取其他用户数据甚至管理员权限。</p>
+
+  <p>2025年的API安全测试实践表明，<strong>授权问题比注入漏洞更普遍</strong>，因为业务逻辑漏洞难以被自动化扫描器发现。同时，<strong>安全标头配置不当</strong>（如缺少HSTS、CSP、<code class="language-plaintext highlighter-rouge">HTTPOnly</code> Cookie）导致会话劫持和点击劫持的风险持续存在。</p>
+
+  <h2 id="section-1">谁会受影响</h2>
+
+  <ul>
+    <li><strong>后端开发团队</strong>：直接编写API逻辑，需在代码层面实现授权检查。</li>
+    <li><strong>前端/全栈团队</strong>：处理Cookie安全属性、安全标头配置。</li>
+    <li><strong>DevOps/SRE</strong>：负责网关层、反向代理（Nginx/Apache）的安全标头注入。</li>
+    <li><strong>安全工程师</strong>：执行渗透测试和自动化扫描。</li>
+    <li><strong>产品经理</strong>：需理解业务逻辑漏洞（如价格篡改、工作流绕过）对收入的影响。</li>
+  </ul>
+
+  <h2 id="section-2">怎么检查</h2>
+
+  <h3 id="api">1. API授权检查清单</h3>
+
+  <p><strong>BOLA测试</strong>（针对每个资源端点）：</p>
+  <ul>
+    <li>使用用户A的Token请求用户B的资源ID（如 <code class="language-plaintext highlighter-rouge">/api/users/123</code> → 尝试 <code class="language-plaintext highlighter-rouge">124</code>）</li>
+    <li>枚举顺序ID：用 <code class="language-plaintext highlighter-rouge">ffuf</code> 或 Burp Intruder 对ID位置进行批量请求，观察200 OK返回不同用户数据</li>
+    <li>尝试不可猜测ID（GUID）：从其他响应、日志、Referer头中收集ID，重放请求</li>
+    <li>测试所有HTTP动词：GET可能被限制，但PUT/DELETE可能未检查</li>
+    <li>尝试不同位置：ID在路径、请求体、JSON数组、表单编码中</li>
+  </ul>
+
+  <p><strong>BFLA测试</strong>（针对管理端点）：</p>
+  <ul>
+    <li>用普通用户Token访问 <code class="language-plaintext highlighter-rouge">/admin/users</code>、<code class="language-plaintext highlighter-rouge">/api/v1/admin/*</code></li>
+    <li>切换HTTP方法：<code class="language-plaintext highlighter-rouge">GET /admin/users</code> 被拦截，尝试 <code class="language-plaintext highlighter-rouge">POST /admin/users</code> 或 <code class="language-plaintext highlighter-rouge">PATCH /admin/users/1</code></li>
+    <li>检查角色枚举：尝试 <code class="language-plaintext highlighter-rouge">role=admin</code>、<code class="language-plaintext highlighter-rouge">is_admin=true</code> 等参数注入</li>
+  </ul>
+
+  <h3 id="section-3">2. 安全标头检查清单</h3>
+
+  <p>使用 <code class="language-plaintext highlighter-rouge">curl -I https://yourdomain.com</code> 检查响应头：</p>
+
+  <div class="language-plaintext highlighter-rouge"><div class="highlight"><pre class="highlight"><code>Strict-Transport-Security: max-age=31536000; includeSubDomains
+Content-Security-Policy: default-src 'self'
+X-Frame-Options: DENY
+X-Content-Type-Options: nosniff
+Set-Cookie: sessionid=xxx; HttpOnly; Secure; SameSite=Lax
+</code></pre></div>  </div>
+
+  <p><strong>常见缺失</strong>：</p>
+  <ul>
+    <li>缺少HSTS → 中间人攻击风险</li>
+    <li>CSP为 <code class="language-plaintext highlighter-rouge">*</code> 或缺失 → XSS风险</li>
+    <li>Cookie缺少 <code class="language-plaintext highlighter-rouge">HttpOnly</code> → JS可读取会话ID</li>
+    <li>Cookie缺少 <code class="language-plaintext highlighter-rouge">Secure</code> → HTTP明文传输泄露</li>
+  </ul>
+
+  <h3 id="section-4">3. 自动化工具链</h3>
+
+  <ul>
+    <li><strong>API发现</strong>：使用 <code class="language-plaintext highlighter-rouge">kiterunner</code> 或 <code class="language-plaintext highlighter-rouge">ffuf</code> 对常见API路径进行模糊测试</li>
+    <li><strong>授权测试</strong>：<code class="language-plaintext highlighter-rouge">AuthMatrix</code>（Burp插件）或 <code class="language-plaintext highlighter-rouge">Caido</code> 的授权矩阵功能</li>
+    <li><strong>安全标头检查</strong>：<code class="language-plaintext highlighter-rouge">securityheaders.com</code> 或 <code class="language-plaintext highlighter-rouge">mozilla observatory</code></li>
+    <li><strong>CI/CD集成</strong>：<code class="language-plaintext highlighter-rouge">zap-api-scan.py</code>（OWASP ZAP）或 <code class="language-plaintext highlighter-rouge">nuclei</code> 模板</li>
+  </ul>
+
+  <h2 id="section-5">怎么修 / 怎么接入流程</h2>
+
+  <h3 id="section-6">修复步骤</h3>
+
+  <p><strong>BOLA修复</strong>：</p>
+  <ol>
+    <li>每个资源访问都检查当前用户是否有权限（不要依赖ID不可猜测）</li>
+    <li>使用UUID替代自增ID（但记住GUID不是授权）</li>
+    <li>实现统一的授权中间件，而不是在每个路由中重复检查</li>
+  </ol>
+
+  <p><strong>BFLA修复</strong>：</p>
+  <ol>
+    <li>使用RBAC或ABAC模型，每个端点标注所需角色</li>
+    <li>在网关层或框架中间件中统一校验角色</li>
+    <li>对管理端点实施IP白名单或VPN限制</li>
+  </ol>
+
+  <p><strong>安全标头修复</strong>（Nginx示例）：</p>
+  <div class="language-nginx highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="k">add_header</span> <span class="s">Strict-Transport-Security</span> <span class="s">"max-age=31536000</span><span class="p">;</span> <span class="k">includeSubDomains"</span> <span class="s">always</span><span class="p">;</span>
+<span class="k">add_header</span> <span class="s">Content-Security-Policy</span> <span class="s">"default-src</span> <span class="s">'self'</span><span class="p">;</span> <span class="k">script-src</span> <span class="s">'self'"</span> <span class="s">always</span><span class="p">;</span>
+<span class="k">add_header</span> <span class="s">X-Frame-Options</span> <span class="s">"DENY"</span> <span class="s">always</span><span class="p">;</span>
+<span class="k">add_header</span> <span class="s">X-Content-Type-Options</span> <span class="s">"nosniff"</span> <span class="s">always</span><span class="p">;</span>
+</code></pre></div>  </div>
+  <p>注意：<code class="language-plaintext highlighter-rouge">always</code> 参数确保错误页面也包含这些头。</p>
+
+  <p><strong>Cookie安全</strong>（Node.js Express示例）：</p>
+  <div class="language-javascript highlighter-rouge"><div class="highlight"><pre class="highlight"><code><span class="nx">res</span><span class="p">.</span><span class="nf">cookie</span><span class="p">(</span><span class="dl">'</span><span class="s1">session</span><span class="dl">'</span><span class="p">,</span> <span class="nx">token</span><span class="p">,</span> <span class="p">{</span>
+  <span class="na">httpOnly</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+  <span class="na">secure</span><span class="p">:</span> <span class="kc">true</span><span class="p">,</span>
+  <span class="na">sameSite</span><span class="p">:</span> <span class="dl">'</span><span class="s1">Lax</span><span class="dl">'</span><span class="p">,</span>
+  <span class="na">maxAge</span><span class="p">:</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">*</span> <span class="mi">60</span> <span class="o">*</span> <span class="mi">1000</span>
+<span class="p">});</span>
+</code></pre></div>  </div>
+
+  <h3 id="section-7">流程接入</h3>
+
+  <ol>
+    <li><strong>开发阶段</strong>：在API框架中集成授权中间件（如Spring Security、Express middleware）</li>
+    <li><strong>CI/CD阶段</strong>：每次PR自动运行API安全扫描（ZAP API扫描 + Nuclei授权测试模板）</li>
+    <li><strong>预发布阶段</strong>：手动执行授权矩阵测试（覆盖所有角色×所有端点）</li>
+    <li><strong>生产阶段</strong>：实时监控API异常访问模式（如单IP大量不同ID请求）</li>
+  </ol>
+
+  <h2 id="section-8">注意事项</h2>
+
+  <ul>
+    <li><strong>工具局限性</strong>：自动化扫描器对业务逻辑漏洞（如价格篡改、工作流绕过）检出率极低，必须结合人工测试</li>
+    <li><strong>误报/漏报</strong>：授权测试中，403可能表示正确拒绝，也可能表示配置错误导致正常用户被拦截。需要区分”授权失败”和”权限不足”</li>
+    <li><strong>性能影响</strong>：每个请求都做授权检查会增加延迟，建议使用Redis缓存用户角色信息</li>
+    <li><strong>运维风险</strong>：CSP配置过严可能导致前端资源加载失败，建议先用 <code class="language-plaintext highlighter-rouge">Content-Security-Policy-Report-Only</code> 模式收集违规报告再切换</li>
+    <li><strong>合规要求</strong>：中国《个人信息保护法》要求API传输个人信息的加密和访问控制，跨境数据传输需通过安全评估</li>
+  </ul>
+
+  <h2 id="section-9">我的判断</h2>
+
+  <p><strong>API授权漏洞是当前Web安全最被低估的风险</strong>。大多数团队在SQL注入和XSS上投入了大量精力，但授权漏洞的实际发生率更高、影响更大。一个BOLA漏洞就能泄露整个用户数据库。</p>
+
+  <p><strong>安全标头是成本最低、收益最高的防御措施</strong>。配置HSTS、CSP、<code class="language-plaintext highlighter-rouge">HttpOnly</code> Cookie只需要几行配置，但能防御大部分会话劫持和点击劫持攻击。</p>
+
+  <p><strong>建议优先级</strong>：</p>
+  <ol>
+    <li>立即检查所有API端点是否存在BOLA/BFLA（手动测试+自动化扫描）</li>
+    <li>配置安全标头（1小时内可完成）</li>
+    <li>在CI/CD中集成API安全扫描（1-2天）</li>
+    <li>建立授权矩阵文档并定期审计（持续）</li>
+  </ol>
+
+  <p><strong>不推荐</strong>：盲目相信”GUID就是安全”或”内网API不需要授权检查”。真实攻击案例中，内网API被横向移动利用的案例比比皆是。</p>
+
+</div>
+
+<hr />
+
+<!-- English Version -->
+<div class="lang-en">
+
+  <h2 id="web-app--api-security-controls-a-defensive-playbook-for-product-teams">Web App &amp; API Security Controls: A Defensive Playbook for Product Teams</h2>
+
+  <h1 id="web-app--api-security-controls-a-defensive-playbook-for-product-teams-1">Web App &amp; API Security Controls: A Defensive Playbook for Product Teams</h1>
+
+  <p><strong>What it is:</strong> This playbook distills current best practices for securing web applications and APIs into actionable controls for product teams. It covers endpoint discovery, authentication and authorization testing (BOLA/BFLA), business logic abuse checks, security headers, cookie hardening, and input validation—all drawn from recent OWASP guidance and industry checklists.</p>
+
+  <p><strong>Why it matters now:</strong> APIs now handle the majority of web traffic, and automated attacks targeting API-specific flaws (broken object-level authorization, excessive data exposure, mass assignment) are rising. The OWASP API Security Top 10 reflects this shift. Product teams shipping features weekly cannot rely on annual pentests alone; they need continuous, developer-friendly controls embedded in their workflow.</p>
+
+  <p><strong>Practical next steps for product teams:</strong></p>
+
+  <ol>
+    <li>
+      <p><strong>Enumerate all endpoints, including shadow APIs.</strong> Use traffic analysis (e.g., mitmproxy, Burp Suite) combined with documentation review and fuzzing to discover undocumented or forgotten endpoints. Maintain a living inventory.</p>
+    </li>
+    <li><strong>Test authorization systematically, not just authentication.</strong>
+      <ul>
+        <li>For BOLA: swap user IDs in requests (sequential, GUID, or indirect references) and check if another user’s data is returned. Test all HTTP verbs (GET, PUT, DELETE) on the same object.</li>
+        <li>For BFLA: attempt to access admin-level endpoints with a regular user token. Try HTTP method switching (e.g., GET vs. POST on a privileged action).</li>
+        <li>Document the authorization matrix per resource and privilege level.</li>
+      </ul>
+    </li>
+    <li><strong>Harden HTTP security headers and cookies.</strong>
+      <ul>
+        <li>Set <code class="language-plaintext highlighter-rouge">Strict-Transport-Security</code> with <code class="language-plaintext highlighter-rouge">max-age=31536000; includeSubDomains; preload</code>.</li>
+        <li>Configure <code class="language-plaintext highlighter-rouge">Content-Security-Policy</code> to restrict script, style, and image origins to <code class="language-plaintext highlighter-rouge">'self'</code> initially, then relax only as needed.</li>
+        <li>Apply <code class="language-plaintext highlighter-rouge">X-Frame-Options: DENY</code> (or <code class="language-plaintext highlighter-rouge">SAMEORIGIN</code> if framing is required).</li>
+        <li>Mark all session cookies with <code class="language-plaintext highlighter-rouge">Secure</code> and <code class="language-plaintext highlighter-rouge">HTTPOnly</code> attributes.</li>
+        <li>For Apache, use <code class="language-plaintext highlighter-rouge">Header always</code> to ensure headers apply to error pages. For Nginx, add headers in the <code class="language-plaintext highlighter-rouge">server</code> block.</li>
+      </ul>
+    </li>
+    <li>
+      <p><strong>Validate inputs server-side for every endpoint.</strong> Reject unexpected data types, lengths, and structures. Restrict unsupported HTTP methods at the routing layer.</p>
+    </li>
+    <li>
+      <p><strong>Set rate limits and resource quotas</strong> per endpoint, especially for authentication, data export, and write operations.</p>
+    </li>
+    <li><strong>Retest after remediation.</strong> Every finding should have a reproduction step, risk rating, and a clear retest pass/fail.</li>
+  </ol>
+
+  <p><strong>Risks and operational notes:</strong></p>
+
+  <ul>
+    <li><strong>False sense of security from GUIDs.</strong> A GUID is not authorization. Attackers harvest IDs from logs, referrer headers, or other responses. Always enforce server-side access checks.</li>
+    <li><strong>Business logic flaws are harder to automate.</strong> Pricing manipulation, workflow bypass, and race conditions require manual review or custom fuzzing scripts. Do not rely solely on automated scanners.</li>
+    <li><strong>Security headers can break functionality.</strong> CSP <code class="language-plaintext highlighter-rouge">default-src 'self'</code> may block legitimate CDN-hosted libraries. Test in staging before production rollout.</li>
+    <li><strong>Rate limiting alone is insufficient.</strong> It slows attackers but does not prevent targeted exploitation. Combine with anomaly detection and logging.</li>
+  </ul>
+
+  <p><strong>Take:</strong> This is not a one-time checklist. Embed these controls into your CI/CD pipeline, API design reviews, and incident response runbooks. The most common API breaches (e.g., 2023 T-Mobile, 2024 Twilio) stemmed from broken object-level authorization and missing rate limits—both preventable with the practices above. Start with endpoint inventory and BOLA testing; those two steps alone eliminate the majority of high-risk API vulnerabilities.</p>
+
+</div>
+
+<hr />
+
+<h3 id="参考来源--sources">参考来源 / Sources</h3>
+
+<ul>
+  <li><a href="https://www.zerosight360.com/blog/api-security-testing-checklist-2025">API Security Testing: A Practical Checklist for 2025</a></li>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>[API Security Checklist: Essential Controls &amp; Best Practices</td>
+          <td>SecurEnds](https://www.securends.com/blog/api-security-checklist)</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+  <li><a href="https://meli.traleor.com/blog/owasp-api-testing-checklist">The OWASP API Security Top 10 Testing Checklist</a></li>
+  <li><a href="https://medium.com/@aanchalgoel11678/security-headers-made-simple-a-practical-guide-3c58c00e0f8d">Security Headers Made Simple: A Practical Guide</a></li>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>[Essential HTTP Headers for securing your web server</td>
+          <td>Pentest-Tools.com Blog](https://pentest-tools.com/blog/essential-http-security-headers)</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+</ul>
+
+  </div><div class="post-engage" data-slug="2026-11-23-web-api-defense">
+    <div class="engage-stats">
+      <span class="engage-item view-count" title="浏览量 / views">
+        <span class="engage-ico" aria-hidden="true">◉</span>
+        <span class="engage-num" data-stat="views">—</span>
+        <span class="engage-lbl"><span class="zh">浏览</span><span class="en">views</span></span>
+      </span>
+      <span class="engage-item like-count" title="点赞 / likes">
+        <span class="engage-ico" aria-hidden="true">♥</span>
+        <span class="engage-num" data-stat="likes">—</span>
+        <span class="engage-lbl"><span class="zh">点赞</span><span class="en">likes</span></span>
+      </span>
+    </div>
+    <button class="like-btn" type="button" aria-pressed="false">
+      <span class="like-icon" aria-hidden="true">♥</span>
+      <span class="like-label"><span class="zh">点赞</span><span class="en">Like</span></span>
+    </button>
+  </div>
+
+  <div class="post-nav">
+    <a href="/ai-infosec-landing/" class="back-link">← BACK TO INTEL BOARD</a>
+    <a href="/ai-infosec-landing/feed.xml" class="back-link rss-back-link">RSS FEED</a>
+  </div>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="footer-brand">東情局 / DONG INTEL BUREAU</div>
+      <p>
+        <span class="zh">硅仙人的 AI / 安全 / 合规情报站。过滤噪音，捕捉信号。</span>
+        <span class="en">AI / Security / Compliance Intel by Silicon Sage. Signal over noise.</span>
+      </p>
+    </div>
+    <div class="footer-right">
+      <p>LIVE SIGNAL MONITORING · UPDATED WEEKLY · MONDAY 00:00 CST</p>
+      <p>Jekyll · GitHub Actions · GitHub Pages</p>
+      <p class="footer-privacy"><span class="zh">本站使用 Supabase 统计访问数据（仅记录 IP 哈希用于去重）</span><span class="en">Anonymous view stats via Supabase (IP-hash only)</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="/ai-infosec-landing/assets/js/main.js?v=1795383545" defer></script>
+</body>
+</html>
