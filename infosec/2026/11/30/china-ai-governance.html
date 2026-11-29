@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>生成式AI与算法治理：产品团队合规实操指南 | 東情局 · DONG INTEL BUREAU</title>
+  <meta name="description" content="中国生成式AI、算法推荐与深度合成监管框架已趋成熟，产品团队需应对算法备案与大模型备案两级流程及内容合规义务。本文将这些要求转化为面向工程、安全、数据团队的可执行行动项。">
+  <link rel="icon" type="image/svg+xml" href="/ai-infosec-landing/assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="/ai-infosec-landing/assets/img/avatar.jpg">
+  <meta name="theme-color" content="#05070a">
+  <meta name="msapplication-TileColor" content="#05070a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/ai-infosec-landing/assets/css/main.css?v=radar-dot-brightness-v1">
+  <link rel="alternate" type="application/rss+xml" title="東情局 · DONG INTEL BUREAU RSS" href="https://kylesking.github.io/ai-infosec-landing/feed.xml">
+  <link rel="canonical" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html">
+  <link rel="alternate" hreflang="en" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html">
+  <link rel="alternate" hreflang="x-default" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html">
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>China Ai Governance | 東情局 · DONG INTEL BUREAU</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="China Ai Governance" />
+<meta name="author" content="東情局 / DONG INTEL BUREAU" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="Weekly AI, Security &amp; Compliance Practical Intelligence — 中英双语实用技术情报" />
+<meta name="twitter:description" property="og:description" content="Weekly AI, Security &amp; Compliance Practical Intelligence — 中英双语实用技术情报" />
+<link rel="canonical" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html" />
+<meta property="og:url" content="https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html" />
+<meta property="og:site_name" content="東情局 · DONG INTEL BUREAU" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-11-30T06:37:28+08:00" />
+<meta property="article:modified_time" content="2026-11-30T06:37:28+08:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="China Ai Governance" />
+<meta name="twitter:site" content="@dongintbureau" />
+<meta name="twitter:creator" content="@東情局 / DONG INTEL BUREAU" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"東情局 / DONG INTEL BUREAU"},"dateModified":"2026-11-30T06:37:28+08:00","datePublished":"2026-11-30T06:37:28+08:00","description":"Weekly AI, Security \u0026amp; Compliance Practical Intelligence — 中英双语实用技术情报","headline":"China Ai Governance","mainEntityOfPage":{"@type":"WebPage","@id":"https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://kylesking.github.io/ai-infosec-landing/assets/img/avatar.jpg"},"name":"東情局 / DONG INTEL BUREAU"},"url":"https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+    <!-- _includes/seo-article.html — Article JSON-LD for post pages. --><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "生成式AI与算法治理：产品团队合规实操指南",
+  "alternativeHeadline": "China's Generative AI, Algorithm, and Deep Synthesis Governance: A Product Team Compliance Playbook",
+  "datePublished": "2026-11-30T06:37:28+08:00",
+  "dateModified": "2026-11-30T06:37:28+08:00",
+  "author": {
+    "@type": "Organization",
+    "name": "東情局 / DONG INTEL BUREAU",
+    "url": "https://KyleSKing.github.io/ai-infosec-landing"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "東情局",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://KyleSKing.github.io/ai-infosec-landing/assets/img/avatar.jpg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://kylesking.github.io/ai-infosec-landing/infosec/2026/11/30/china-ai-governance.html"
+  },
+  "inLanguage": ["zh-CN", "en"],
+  "keywords": "China AI regulation,generative AI compliance,algorithm registration,deep synthesis,product team playbook",
+  "articleSection": "Regulation Watch",
+  "description": "中国生成式AI、算法推荐与深度合成监管框架已趋成熟，产品团队需应对算法备案与大模型备案两级流程及内容合规义务。本文将这些要求转化为面向工程、安全、数据团队的可执行行动项。"
+}</script><meta property="og:image" content="https://KyleSKing.github.io/ai-infosec-landing/assets/img/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://KyleSKing.github.io/ai-infosec-landing/assets/img/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+
+  
+  <meta name="generator" content="Jekyll + Supabase">
+  <script>
+    window.SUPABASE_CONFIG = {
+      url: "https://vncoryzptkkxozjeitbz.supabase.co",
+      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuY29yeXpwdGtreG96amVpdGJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzE3NjAsImV4cCI6MjEwMzMwNzc2MH0.mw8ZKAYMVVzgRbTTeDY6RLD24K2gBgMX96bcSJ4RzNA"
+    };
+  </script>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="site-bg" aria-hidden="true">
+  <div class="grid-layer"></div>
+  <div class="scan-layer"></div>
+  <div class="orb orb-cyan"></div>
+  <div class="orb orb-violet"></div>
+</div>
+
+<header class="site-header">
+  <nav class="nav" aria-label="Primary navigation">
+    <a href="/ai-infosec-landing/" class="logo" aria-label="東情局首页">
+      <div class="logo-mark"><span></span></div>
+      <div>
+        <div class="logo-text">東情局</div>
+        <div class="logo-sub">DONG INTEL BUREAU</div>
+      </div>
+    </a>
+
+    <div class="nav-cats" aria-label="Category filters">
+      <button class="cat-btn active" data-cat="all">
+        <span class="zh">全部情报</span><span class="en">All Intel</span>
+      </button>
+      <button class="cat-btn" data-cat="ai">
+        <span class="zh">AI</span><span class="en">AI</span>
+      </button>
+      <button class="cat-btn" data-cat="infosec">
+        <span class="zh">安全合规</span><span class="en">Security</span>
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <div class="live-pill" title="Live signal monitoring">
+        <div class="live-dot"></div>
+        <span>LIVE</span>
+      </div>
+      <div class="lang-toggle" aria-label="Language switcher">
+        <button class="lang-opt active" data-lang="zh">中文</button>
+        <button class="lang-opt" data-lang="en">EN</button>
+        <button class="lang-opt" data-lang="bi">双语</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+  <div class="post-wrap">
+  <div class="brief-label">INTELLIGENCE BRIEF</div>
+
+  <article class="post-head">
+    <div class="post-agency">東情局 / DONG INTEL BUREAU</div>
+    <div class="post-head-meta">
+      <span class="cat-chip chip-sec">INFOSEC</span>
+      
+      <span class="type-chip"><span class="zh">法规追踪</span><span class="en">Regulation Watch</span></span>
+      
+      <span class="art-date">2026.11.30</span>
+    </div>
+
+    <h1 class="post-title-cn zh">生成式AI与算法治理：产品团队合规实操指南</h1>
+    <h1 class="post-title-en en">China's Generative AI, Algorithm, and Deep Synthesis Governance: A Product Team Compliance Playbook</h1>
+
+    <div class="post-summary">
+      <div class="summary-label">EXECUTIVE SUMMARY</div>
+      <p class="zh">中国生成式AI、算法推荐与深度合成监管框架已趋成熟，产品团队需应对算法备案与大模型备案两级流程及内容合规义务。本文将这些要求转化为面向工程、安全、数据团队的可执行行动项。</p>
+      <p class="en">China's regulatory framework for generative AI, algorithm recommendation, and deep synthesis has matured, requiring product teams to navigate a two-tier registration process (algorithm + model) and content compliance obligations. This article translates these requirements into actionable engineering, security, and data actions for teams building or deploying AI products in China.</p>
+    </div>
+
+    <div class="post-tags-row">
+      <span class="tag">China AI regulation</span><span class="tag">generative AI compliance</span><span class="tag">algorithm registration</span><span class="tag">deep synthesis</span><span class="tag">product team playbook</span>
+    </div>
+  </article>
+
+  <div class="lang-switcher">
+    <button class="lsw-btn active" data-target="cn"><span class="zh">中文简报</span><span class="en">Chinese</span></button>
+    <button class="lsw-btn" data-target="en"><span class="zh">英文简报</span><span class="en">English</span></button>
+    <button class="lsw-btn" data-target="both"><span class="zh">双语</span><span class="en">Bilingual</span></button>
+  </div>
+
+  <div class="post-body post-content">
+    <!-- Chinese Version -->
+<div class="lang-cn">
+
+  <h2 id="ai">生成式AI与算法治理：产品团队合规实操指南</h2>
+
+  <h1 id="ai-1">生成式AI与算法治理：产品团队合规实操指南</h1>
+
+  <p>截至2026年11月，中国生成式AI监管框架已运行三年有余。从2023年《生成式人工智能服务管理暂行办法》施行到常态化执行，合规要求已从“建议”变为“准入条件”。本文面向产品、工程、安全与合规团队，梳理当前的核心义务、落地检查清单与实操建议。</p>
+
+  <h2 id="section">发生了什么</h2>
+
+  <ul>
+    <li><strong>监管框架成熟</strong>：2023年8月《暂行办法》正式施行，全球首部生成式AI专项法规落地中国。截至2025年底，累计超过700项生成式AI服务完成国家级备案，另有数百项完成地方级登记。</li>
+    <li><strong>重心转向执行</strong>：监管重心从立法转向常态化执行。上线前必须通过省级网信办的实质性技术测试，上线后持续接受检查，发现违规内容要求立即整改，模型优化训练后需重新报告。</li>
+    <li><strong>两级合规流程成型</strong>：形成了“算法推荐备案 + 大模型备案”的两级合规流程，覆盖推荐算法、深度合成与生成式AI三类服务。大模型备案需提交安全自评估报告、数据标注规则、关键词拦截列表和评估测试题集。</li>
+  </ul>
+
+  <h2 id="section-1">为什么现在重要</h2>
+
+  <ul>
+    <li><strong>准入前置</strong>：未完成备案即上线，面临行政处罚风险。合规不再是上线后补办的手续。</li>
+    <li><strong>持续监管</strong>：监管机构对已上线服务进行常态化检查，非一次性过关。</li>
+    <li><strong>叠加合规</strong>：AI监管与数据监管（PIPL、CSL、数据出境）形成叠加要求，跨境产品合规成本显著上升。</li>
+    <li><strong>责任压实</strong>：监管明确“服务提供者”为核心责任主体。即使采用第三方技术（MaaS模式或私有化部署），服务提供者仍需确保合规义务履行，需通过合同严格约束技术支持方。</li>
+  </ul>
+
+  <h2 id="section-2">影响谁</h2>
+
+  <ul>
+    <li><strong>AI产品团队</strong>：直接负责模型训练、内容生成、用户交互的产品设计，需将合规要求融入产品流程。</li>
+    <li><strong>SaaS/Outbound团队</strong>：若服务面向中国境内用户，或使用中国境内数据训练模型，均需纳入合规范围。</li>
+    <li><strong>安全/数据团队</strong>：负责数据标注合规、训练数据来源合法性审查、内容安全过滤机制、用户数据保护。</li>
+    <li><strong>法律/合规团队</strong>：负责算法备案、大模型备案、安全评估报告撰写、与技术支持方的责任划分。</li>
+  </ul>
+
+  <h2 id="section-3">工程/安全/数据团队要做什么</h2>
+
+  <h3 id="section-4">1. 训练数据合规</h3>
+  <ul>
+    <li>确保训练数据来源合法，不侵犯著作权、肖像权、声音权益。</li>
+    <li>建立并执行数据标注规则，标注人员需接受培训。</li>
+    <li>对训练数据进行过滤，剔除违法和不良信息。</li>
+  </ul>
+
+  <h3 id="section-5">2. 内容管理</h3>
+  <ul>
+    <li>建立内容安全过滤机制（关键词拦截、模型微调、输出过滤）。</li>
+    <li>对生成内容进行合规性评估，重要决策场景保留人工审核（Human-in-the-loop）。</li>
+    <li>对生成内容进行主动标识（水印、元数据、声明）。</li>
+  </ul>
+
+  <h3 id="section-6">3. 用户数据保护</h3>
+  <ul>
+    <li>不得非法留存能够识别用户身份的输入信息。</li>
+    <li>提供用户查阅、更正、删除个人信息的机制。</li>
+    <li>处理用户数据需遵循PIPL最小必要原则。</li>
+  </ul>
+
+  <h3 id="section-7">4.</h3>
+
+</div>
+
+<hr />
+
+<!-- English Version -->
+<div class="lang-en">
+
+  <h2 id="chinas-generative-ai-algorithm-and-deep-synthesis-governance-a-product-team-compliance-playbook">China’s Generative AI, Algorithm, and Deep Synthesis Governance: A Product Team Compliance Playbook</h2>
+
+  <h1 id="chinas-generative-ai-algorithm-and-deep-synthesis-governance-a-product-team-compliance-playbook-1">China’s Generative AI, Algorithm, and Deep Synthesis Governance: A Product Team Compliance Playbook</h1>
+
+  <h2 id="what-it-is">What It Is</h2>
+
+  <p>China has built a three-tiered regulatory framework for AI services: the <strong>Algorithm Recommendation Management Provisions</strong> (2022), the <strong>Deep Synthesis Provisions</strong> (2023), and the <strong>Provisional Measures for Generative AI Services</strong> (2023). Together, they govern any AI service that generates or recommends content to the public within China. The key compliance obligations fall on the “service provider” — the entity that offers the AI service to end users, including through APIs or programmable interfaces.</p>
+
+  <h2 id="why-it-matters-now">Why It Matters Now</h2>
+
+  <p>As of late 2024, 302 generative AI services had completed national-level registration, and 105 had completed local-level registration. The registration process has evolved into a two-tier system: a standard algorithm registration (for the algorithm itself) and a more rigorous “large model registration” (for the entire system, including training data, model architecture, and safety measures). Services must pass substantive technical testing by provincial or national authorities before going live. Non-compliance risks service shutdown, fines, and reputational damage.</p>
+
+  <h2 id="practical-next-steps-for-product-teams">Practical Next Steps for Product Teams</h2>
+
+  <ol>
+    <li>
+      <p><strong>Determine your compliance tier</strong>: If your service has “opinion attributes or social mobilization ability” (most public-facing AI services do), you must complete both algorithm registration and large model registration. Internal-only tools may be exempt, but the line is blurry.</p>
+    </li>
+    <li>
+      <p><strong>Prepare a safety self-assessment report</strong>: This must cover training data sources, data labeling rules, keyword filtering lists, model evaluation test sets, and content compliance measures. Engage a qualified third-party evaluator if needed.</p>
+    </li>
+    <li>
+      <p><strong>Implement content compliance controls</strong>: Your service must be able to detect and stop generation of illegal or harmful content, apply watermarks or labels to AI-generated content (especially synthetic images, audio, and video), and prevent minors from overusing or becoming addicted to the service.</p>
+    </li>
+    <li>
+      <p><strong>Set up user data protection</strong>: Do not retain user input that can identify an individual. Provide users with rights to access, correct, supplement, and delete their personal information. Document your data processing activities.</p>
+    </li>
+    <li>
+      <p><strong>Clarify contractual responsibilities</strong>: If you use a third-party AI model (e.g., via MaaS or API), your contract must clearly allocate compliance obligations. The service provider remains ultimately responsible.</p>
+    </li>
+    <li>
+      <p><strong>Register before launch</strong>: Submit your application to the provincial cyberspace administration at least 10 working days before service launch. Provide test accounts and conditions for technical evaluation.</p>
+    </li>
+  </ol>
+
+  <h2 id="risks-and-operational-notes">Risks and Operational Notes</h2>
+
+  <ul>
+    <li><strong>Regional variation</strong>: Different provinces may have different operational requirements. Maintain direct communication with your local cyberspace authority.</li>
+    <li><strong>Continuous monitoring</strong>: Even after registration, your service is subject to ongoing inspection. Any compliance gaps must be fixed immediately.</li>
+    <li><strong>Human oversight</strong>: Do not rely solely on AI outputs for important decisions. Implement human review for high-stakes content.</li>
+    <li><strong>Legal advice</strong>: This is not legal advice. Engage a law firm familiar with China’s AI regulation for your specific use case.</li>
+  </ul>
+
+  <h2 id="take">Take</h2>
+
+  <p>China’s AI governance is not a one-time checkbox. It is a continuous compliance process that requires product teams to embed content safety, data protection, and transparency into the product lifecycle from day one. The regulatory trend is toward more scrutiny, not less. Start your compliance work early, and treat it as a product requirement, not an afterthought.</p>
+
+</div>
+
+<hr />
+
+<h3 id="参考来源--sources">参考来源 / Sources</h3>
+
+<ul>
+  <li><a href="https://www.kingandwood.com/cn/zh/insights/latest-thinking/china-first-interim-regulatory-measure-on-aigc.html">“卧看星河尽意明”——全球首部生成式人工智能法规解读 - 金杜律师事务所 - 宁宣凤 - 吴涵</a></li>
+  <li><a href="https://www.wjngh.cn/jofacolumn/info.aspx?itemid=3747">广东广悦律师事务所</a></li>
+  <li><a href="https://zh.wikipedia.org/wiki/%E7%94%9F%E6%88%90%E5%BC%8F%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E6%9C%8D%E5%8A%A1%E7%AE%A1%E7%90%86%E6%9A%82%E8%A1%8C%E5%8A%9E%E6%B3%95">生成式人工智能服务管理暂行办法 - 维基百科，自由的百科全书</a></li>
+  <li><a href="https://oranker.com/p/china-ai-regulation-algorithm-deepfake-generative-ai">中国人工智能监管全景：算法推荐、深度合成与生成式AI的备案要求 - by oranKer</a></li>
+  <li><a href="https://www.landinglawyer.com/en/research/1075.html">算法推荐技术合规要点梳理与备案指引</a></li>
+</ul>
+
+  </div><div class="post-engage" data-slug="2026-11-30-china-ai-governance">
+    <div class="engage-stats">
+      <span class="engage-item view-count" title="浏览量 / views">
+        <span class="engage-ico" aria-hidden="true">◉</span>
+        <span class="engage-num" data-stat="views">—</span>
+        <span class="engage-lbl"><span class="zh">浏览</span><span class="en">views</span></span>
+      </span>
+      <span class="engage-item like-count" title="点赞 / likes">
+        <span class="engage-ico" aria-hidden="true">♥</span>
+        <span class="engage-num" data-stat="likes">—</span>
+        <span class="engage-lbl"><span class="zh">点赞</span><span class="en">likes</span></span>
+      </span>
+    </div>
+    <button class="like-btn" type="button" aria-pressed="false">
+      <span class="like-icon" aria-hidden="true">♥</span>
+      <span class="like-label"><span class="zh">点赞</span><span class="en">Like</span></span>
+    </button>
+  </div>
+
+  <div class="post-nav">
+    <a href="/ai-infosec-landing/" class="back-link">← BACK TO INTEL BOARD</a>
+    <a href="/ai-infosec-landing/feed.xml" class="back-link rss-back-link">RSS FEED</a>
+  </div>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="footer-brand">東情局 / DONG INTEL BUREAU</div>
+      <p>
+        <span class="zh">硅仙人的 AI / 安全 / 合规情报站。过滤噪音，捕捉信号。</span>
+        <span class="en">AI / Security / Compliance Intel by Silicon Sage. Signal over noise.</span>
+      </p>
+    </div>
+    <div class="footer-right">
+      <p>LIVE SIGNAL MONITORING · UPDATED WEEKLY · MONDAY 00:00 CST</p>
+      <p>Jekyll · GitHub Actions · GitHub Pages</p>
+      <p class="footer-privacy"><span class="zh">本站使用 Supabase 统计访问数据（仅记录 IP 哈希用于去重）</span><span class="en">Anonymous view stats via Supabase (IP-hash only)</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="/ai-infosec-landing/assets/js/main.js?v=1795991868" defer></script>
+</body>
+</html>
