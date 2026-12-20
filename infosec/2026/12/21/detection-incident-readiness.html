@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>构建实战检测管道：从原始日志到事件响应 | 東情局 · DONG INTEL BUREAU</title>
+  <meta name="description" content="本防御实操指南讲解如何构建从原始云遥测到安全决策的检测管道，涵盖遥测收集、检测逻辑、调查工作流和事件响应。针对使用AWS、Azure或开源工具的团队提供可操作步骤，并指出误报和运营风险。">
+  <link rel="icon" type="image/svg+xml" href="/ai-infosec-landing/assets/img/favicon.svg">
+  <link rel="apple-touch-icon" href="/ai-infosec-landing/assets/img/avatar.jpg">
+  <meta name="theme-color" content="#05070a">
+  <meta name="msapplication-TileColor" content="#05070a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/ai-infosec-landing/assets/css/main.css?v=radar-dot-brightness-v1">
+  <link rel="alternate" type="application/rss+xml" title="東情局 · DONG INTEL BUREAU RSS" href="https://kylesking.github.io/ai-infosec-landing/feed.xml">
+  <link rel="canonical" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html">
+  <link rel="alternate" hreflang="zh-CN" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html">
+  <link rel="alternate" hreflang="en" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html">
+  <link rel="alternate" hreflang="x-default" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html">
+  <!-- Begin Jekyll SEO tag v2.9.1 -->
+<title>Detection Incident Readiness | 東情局 · DONG INTEL BUREAU</title>
+<meta name="generator" content="Jekyll v4.4.1" />
+<meta property="og:title" content="Detection Incident Readiness" />
+<meta name="author" content="東情局 / DONG INTEL BUREAU" />
+<meta property="og:locale" content="zh_CN" />
+<meta name="description" content="Weekly AI, Security &amp; Compliance Practical Intelligence — 中英双语实用技术情报" />
+<meta name="twitter:description" property="og:description" content="Weekly AI, Security &amp; Compliance Practical Intelligence — 中英双语实用技术情报" />
+<link rel="canonical" href="https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html" />
+<meta property="og:url" content="https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html" />
+<meta property="og:site_name" content="東情局 · DONG INTEL BUREAU" />
+<meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-12-21T03:53:11+08:00" />
+<meta property="article:modified_time" content="2026-12-21T03:53:11+08:00" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="Detection Incident Readiness" />
+<meta name="twitter:site" content="@dongintbureau" />
+<meta name="twitter:creator" content="@東情局 / DONG INTEL BUREAU" />
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"BlogPosting","author":{"@type":"Person","name":"東情局 / DONG INTEL BUREAU"},"dateModified":"2026-12-21T03:53:11+08:00","datePublished":"2026-12-21T03:53:11+08:00","description":"Weekly AI, Security \u0026amp; Compliance Practical Intelligence — 中英双语实用技术情报","headline":"Detection Incident Readiness","mainEntityOfPage":{"@type":"WebPage","@id":"https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html"},"publisher":{"@type":"Organization","logo":{"@type":"ImageObject","url":"https://kylesking.github.io/ai-infosec-landing/assets/img/avatar.jpg"},"name":"東情局 / DONG INTEL BUREAU"},"url":"https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html"}</script>
+<!-- End Jekyll SEO tag -->
+
+  
+    <!-- _includes/seo-article.html — Article JSON-LD for post pages. --><script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "构建实战检测管道：从原始日志到事件响应",
+  "alternativeHeadline": "Building a Practical Security Detection Pipeline: From Raw Logs to Incident Response",
+  "datePublished": "2026-12-21T03:53:11+08:00",
+  "dateModified": "2026-12-21T03:53:11+08:00",
+  "author": {
+    "@type": "Organization",
+    "name": "東情局 / DONG INTEL BUREAU",
+    "url": "https://KyleSKing.github.io/ai-infosec-landing"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "東情局",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://KyleSKing.github.io/ai-infosec-landing/assets/img/avatar.jpg"
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://kylesking.github.io/ai-infosec-landing/infosec/2026/12/21/detection-incident-readiness.html"
+  },
+  "inLanguage": ["zh-CN", "en"],
+  "keywords": "security detection,incident response,log analysis,SIEM,cloud security",
+  "articleSection": "Defensive Playbook",
+  "description": "本防御实操指南讲解如何构建从原始云遥测到安全决策的检测管道，涵盖遥测收集、检测逻辑、调查工作流和事件响应。针对使用AWS、Azure或开源工具的团队提供可操作步骤，并指出误报和运营风险。"
+}</script><meta property="og:image" content="https://KyleSKing.github.io/ai-infosec-landing/assets/img/og-default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:image" content="https://KyleSKing.github.io/ai-infosec-landing/assets/img/og-default.png">
+<meta name="twitter:card" content="summary_large_image">
+
+  
+  <meta name="generator" content="Jekyll + Supabase">
+  <script>
+    window.SUPABASE_CONFIG = {
+      url: "https://vncoryzptkkxozjeitbz.supabase.co",
+      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZuY29yeXpwdGtreG96amVpdGJ6Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc3MzE3NjAsImV4cCI6MjEwMzMwNzc2MH0.mw8ZKAYMVVzgRbTTeDY6RLD24K2gBgMX96bcSJ4RzNA"
+    };
+  </script>
+</head>
+<body>
+
+<a class="skip-link" href="#main-content">Skip to main content</a>
+
+<div class="site-bg" aria-hidden="true">
+  <div class="grid-layer"></div>
+  <div class="scan-layer"></div>
+  <div class="orb orb-cyan"></div>
+  <div class="orb orb-violet"></div>
+</div>
+
+<header class="site-header">
+  <nav class="nav" aria-label="Primary navigation">
+    <a href="/ai-infosec-landing/" class="logo" aria-label="東情局首页">
+      <div class="logo-mark"><span></span></div>
+      <div>
+        <div class="logo-text">東情局</div>
+        <div class="logo-sub">DONG INTEL BUREAU</div>
+      </div>
+    </a>
+
+    <div class="nav-cats" aria-label="Category filters">
+      <button class="cat-btn active" data-cat="all">
+        <span class="zh">全部情报</span><span class="en">All Intel</span>
+      </button>
+      <button class="cat-btn" data-cat="ai">
+        <span class="zh">AI</span><span class="en">AI</span>
+      </button>
+      <button class="cat-btn" data-cat="infosec">
+        <span class="zh">安全合规</span><span class="en">Security</span>
+      </button>
+    </div>
+
+    <div class="nav-right">
+      <div class="live-pill" title="Live signal monitoring">
+        <div class="live-dot"></div>
+        <span>LIVE</span>
+      </div>
+      <div class="lang-toggle" aria-label="Language switcher">
+        <button class="lang-opt active" data-lang="zh">中文</button>
+        <button class="lang-opt" data-lang="en">EN</button>
+        <button class="lang-opt" data-lang="bi">双语</button>
+      </div>
+    </div>
+  </nav>
+</header>
+
+<main id="main-content">
+  <div class="post-wrap">
+  <div class="brief-label">INTELLIGENCE BRIEF</div>
+
+  <article class="post-head">
+    <div class="post-agency">東情局 / DONG INTEL BUREAU</div>
+    <div class="post-head-meta">
+      <span class="cat-chip chip-sec">INFOSEC</span>
+      
+      <span class="type-chip"><span class="zh">防御实操</span><span class="en">Defensive Playbook</span></span>
+      
+      <span class="art-date">2026.12.21</span>
+    </div>
+
+    <h1 class="post-title-cn zh">构建实战检测管道：从原始日志到事件响应</h1>
+    <h1 class="post-title-en en">Building a Practical Security Detection Pipeline: From Raw Logs to Incident Response</h1>
+
+    <div class="post-summary">
+      <div class="summary-label">EXECUTIVE SUMMARY</div>
+      <p class="zh">本防御实操指南讲解如何构建从原始云遥测到安全决策的检测管道，涵盖遥测收集、检测逻辑、调查工作流和事件响应。针对使用AWS、Azure或开源工具的团队提供可操作步骤，并指出误报和运营风险。</p>
+      <p class="en">This playbook outlines how to build a detection pipeline that turns raw cloud telemetry into actionable security decisions, covering telemetry collection, detection logic, investigation workflows, and incident response. It provides practical steps for teams using AWS, Azure, or open-source tools, with caveats on false positives and operational risks.</p>
+    </div>
+
+    <div class="post-tags-row">
+      <span class="tag">security detection</span><span class="tag">incident response</span><span class="tag">log analysis</span><span class="tag">SIEM</span><span class="tag">cloud security</span>
+    </div>
+  </article>
+
+  <div class="lang-switcher">
+    <button class="lsw-btn active" data-target="cn"><span class="zh">中文简报</span><span class="en">Chinese</span></button>
+    <button class="lsw-btn" data-target="en"><span class="zh">英文简报</span><span class="en">English</span></button>
+    <button class="lsw-btn" data-target="both"><span class="zh">双语</span><span class="en">Bilingual</span></button>
+  </div>
+
+  <div class="post-body post-content">
+    <!-- Chinese Version -->
+<div class="lang-cn">
+
+  <h2 id="section">构建实战检测管道：从原始日志到事件响应</h2>
+
+  <h1 id="section-1">构建实战检测管道：从原始日志到事件响应</h1>
+
+  <h2 id="section-2">风险是什么</h2>
+
+  <p>大多数安全团队面临的核心问题不是缺少日志，而是<strong>日志太多、信号太少</strong>。原始日志堆积在S3、CloudTrail、Activity Logs或本地syslog中，等到事件发生时，分析师花数小时在原始数据里翻找，而不是做判断。</p>
+
+  <p>更隐蔽的风险是：<strong>检测管道设计成“告警驱动”而非“调查驱动”</strong>。告警规则只告诉你“有人失败了SSH登录”，但不告诉你“这个IP过去24小时扫描了哪些端口、访问了哪些S3桶、IAM角色是什么”。没有上下文，告警就是噪音。</p>
+
+  <h2 id="section-3">谁会受影响</h2>
+
+  <ul>
+    <li><strong>SOC分析师</strong>：每天面对数百条孤立告警，没有关联路径。</li>
+    <li><strong>检测工程师</strong>：写了规则但不知道规则是否覆盖真实攻击路径。</li>
+    <li><strong>DevSecOps团队</strong>：CI/CD管道里插了安全扫描，但日志和事件响应流程脱节。</li>
+    <li><strong>中小团队</strong>：没有专职安全人员，依赖云厂商原生告警，但缺乏调查能力。</li>
+  </ul>
+
+  <h2 id="section-4">怎么检查：从原始日志到事件响应的五步管道</h2>
+
+  <p>以下管道设计参考了AWS Builder Center的实践和社区SOC实验室项目（tobitedela/security-and-detection-engineering、sandeepmothukuri/Enterprise-Detection-Engineering-SOC-Lab）。核心原则：<strong>从遥测开始，不是从告警开始</strong>。</p>
+
+  <h3 id="section-5">第一步：确认遥测覆盖范围</h3>
+
+  <p>不是所有日志都有价值。优先收集以下三类：</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>日志类型</th>
+        <th>来源</th>
+        <th>最低保留期</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>身份认证事件</td>
+        <td>CloudTrail (AWS), Activity Logs (Azure), Cloud Audit Logs (GCP), /var/log/auth.log</td>
+        <td>90天（合规要求），推荐180天</td>
+      </tr>
+      <tr>
+        <td>API/控制平面调用</td>
+        <td>CloudTrail管理事件, Azure Resource Logs</td>
+        <td>90天</td>
+      </tr>
+      <tr>
+        <td>网络流日志</td>
+        <td>VPC Flow Logs, NSG Flow Logs, 本地Zeek连接日志</td>
+        <td>30天（用于回溯）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>检查动作</strong>：</p>
+  <ul>
+    <li>确认所有云账号/实例已启用以上日志，且发送到集中存储（S3/Log Analytics/GCS）。</li>
+    <li>确认日志存储为<strong>不可变</strong>（写一次读多次），防止攻击者清理痕迹。</li>
+    <li>确认日志格式可被SIEM或查询引擎解析（JSON &gt; 原始文本）。</li>
+  </ul>
+
+  <h3 id="section-6">第二步：构建调查图，而不是告警列表</h3>
+
+  <p>一个告警应该自动展开为调查图。以“SSH暴力破解”为例：</p>
+
+  <p><strong>原始事件</strong>：<code class="language-plaintext highlighter-rouge">Failed password for root from 203.0.113.5 port 22</code></p>
+
+  <p><strong>调查图应包含</strong>：</p>
+  <ul>
+    <li>源IP过去24小时访问了哪些资源（S3、EC2、RDS）？</li>
+    <li>该IP是否在其他账号/实例上有成功登录？</li>
+    <li>该IP关联的IAM角色/用户是什么？</li>
+    <li>该IP是否出现在威胁情报源中（AlienVault OTX、MISP、VirusTotal）？</li>
+  </ul>
+
+  <p><strong>实现方式</strong>：</p>
+  <ul>
+    <li>在SIEM（Microsoft Sentinel、OpenSearch、Splunk）中创建<strong>调查书签</strong>或<strong>实体关联规则</strong>。</li>
+    <li>使用KQL/SQL/S3 Select在查询时自动JOIN多个日志源。</li>
+    <li>社区项目推荐：用Velociraptor做端点调查，用MISP做威胁情报关联。</li>
+  </ul>
+
+  <h3 id="section-7">第三步：检测逻辑分层</h3>
+
+  <p>不要只依赖单一规则。分层检测：</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>层级</th>
+        <th>检测内容</th>
+        <th>示例</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>L1: 已知攻击模式</td>
+        <td>签名/规则匹配</td>
+        <td>Suricata规则、Sigma规则、YARA</td>
+      </tr>
+      <tr>
+        <td>L2: 行为异常</td>
+        <td>基线偏离</td>
+        <td>异常时间登录、异常地域API调用</td>
+      </tr>
+      <tr>
+        <td>L3: 攻击链关联</td>
+        <td>MITRE ATT&amp;CK映射</td>
+        <td>T1078（有效账号）→ T1110（暴力破解）→ T1531（数据加密）</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>检查动作</strong>：</p>
+  <ul>
+    <li>确认每条检测规则映射到至少一个MITRE ATT&amp;CK技术ID。</li>
+    <li>确认规则有<strong>测试覆盖</strong>：用Caldera或Atomic Red Team模拟攻击，验证规则触发。</li>
+    <li>确认规则有<strong>假阳性处理机制</strong>：设置静默期、排除已知合法行为（如内部扫描器）。</li>
+  </ul>
+
+  <h3 id="section-8">第四步：自动化响应，但要有“人闸”</h3>
+
+  <p>自动化响应可以加速事件处理，但<strong>不能完全信任</strong>。推荐分级：</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>自动化级别</th>
+        <th>动作</th>
+        <th>适用场景</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>自动</td>
+        <td>隔离已知恶意IP（基于威胁情报）</td>
+        <td>高置信度、低误报风险</td>
+      </tr>
+      <tr>
+        <td>半自动</td>
+        <td>暂停异常IAM用户，通知分析师确认</td>
+        <td>中等置信度</td>
+      </tr>
+      <tr>
+        <td>手动</td>
+        <td>隔离EC2实例、回滚容器部署</td>
+        <td>需要人工判断影响范围</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p><strong>检查动作</strong>：</p>
+  <ul>
+    <li>确认自动化响应有<strong>回滚机制</strong>（如解除隔离、恢复IAM权限）。</li>
+    <li>确认自动化响应记录到审计日志（谁触发了、做了什么、结果如何）。</li>
+    <li>确认“人闸”超时后自动升级（分析师30分钟未响应，通知值班经理）。</li>
+  </ul>
+
+  <h3 id="section-9">第五步：反馈闭环</h3>
+
+  <p>每次事件处理后，必须回答三个问题：</p>
+  <ol>
+    <li><strong>检测管道是否捕获了攻击</strong>？如果没捕获，是遥测缺失还是规则缺失？</li>
+    <li><strong>调查路径是否高效</strong>？分析师花了多少时间在数据查找上？</li>
+    <li><strong>自动化响应是否有效</strong>？有没有误封合法流量或用户？</li>
+  </ol>
+
+  <p><strong>检查动作</strong>：</p>
+  <ul>
+    <li>每次事件后更新检测规则和调查书签。</li>
+    <li>每季度进行<strong>桌面推演</strong>（tabletop exercise），模拟多账号、容器逃逸、Serverless攻击场景。</li>
+    <li>将反馈写入CI/CD管道：新规则部署前必须通过历史事件回测。</li>
+  </ul>
+
+  <h2 id="section-10">怎么修 / 怎么接入流程</h2>
+
+  <h3 id="section-11">对中小团队（1-5人安全/运维）</h3>
+
+  <p><strong>最小可行管道</strong>：</p>
+  <ol>
+    <li>启用云厂商原生日志（CloudTrail + VPC Flow Logs + GuardDuty）。</li>
+    <li>用OpenSearch（免费）或Azure Sentinel（按量付费）集中查询。</li>
+    <li>部署一个开源调查书签脚本（参考sandeepmothukuri/Enterprise-Detection-Engineering-SOC-Lab的Docker Compose）。</li>
+    <li>每周花1小时做一次“日志狩猎”：随机挑一个IP，手动构建调查图。</li>
+  </ol>
+
+  <h3 id="section-12">对成熟团队（有专职检测工程师）</h3>
+
+  <p><strong>推荐架构</strong>：</p>
+  <ol>
+    <li>遥测层：CloudTrail + Zeek + Osquery + Velociraptor。</li>
+    <li>归一化层：OpenSearch + Logstash / Fluentd。</li>
+    <li>检测层：Sigma规则 + MITRE ATT&amp;CK映射 + 自定义KQL。</li>
+    <li>调查层：MISP威胁情报 + Velociraptor端点调查 + 自动化书签。</li>
+    <li>响应层：SOAR（Shuffle、Tines或自建） + 人闸。</li>
+  </ol>
+
+  <h3 id="cicd">CI/CD集成</h3>
+
+  <p>在GitHub Actions或GitLab CI中增加检测管道验证：</p>
+  <ul>
+    <li>每次PR提交检测规则时，自动用历史日志回测。</li>
+    <li>每次部署新基础设施时，自动生成遥测覆盖报告。</li>
+    <li>每次安全更新后，自动运行Caldera模拟攻击验证规则有效性。</li>
+  </ul>
+
+  <h2 id="section-13">注意事项</h2>
+
+  <h3 id="section-14">工具限制</h3>
+
+  <ul>
+    <li><strong>Microsoft Sentinel</strong>：KQL学习曲线陡峭，查询成本随数据量线性增长。</li>
+    <li><strong>OpenSearch</strong>：免费但需要运维，集群规模管理复杂。</li>
+    <li><strong>Velociraptor</strong>：端点调查能力强，但部署需要域管理员权限，小团队慎用。</li>
+    <li><strong>Caldera/Atomic Red Team</strong>：模拟攻击可能触发生产环境告警，建议在隔离环境运行。</li>
+  </ul>
+
+  <h3 id="section-15">假阳性/假阴性</h3>
+
+  <ul>
+    <li><strong>假阳性</strong>：基线偏离类规则（如异常时间登录）在远程团队中常见。建议设置学习期（7-14天）后再启用告警。</li>
+    <li><strong>假阴性</strong>：加密流量（TLS）、内存攻击、无文件攻击难以被网络日志捕获。需要补充端点检测（EDR）和进程监控。</li>
+  </ul>
+
+  <h3 id="section-16">运营风险</h3>
+
+  <ul>
+    <li><strong>自动化隔离IP</strong>：如果误封CDN出口IP或SaaS服务IP，可能导致业务中断。建议先隔离到“低权限组”而不是完全阻断。</li>
+    <li><strong>日志存储成本</strong>：CloudTrail管理事件免费，但数据事件（S3、Lambda）成本高。建议只启用关键桶/函数的详细日志。</li>
+    <li><strong>合规冲突</strong>：某些行业（金融、医疗）要求日志保留7年，但存储成本可能超出预算。建议分层存储：热数据（30天）→ 温数据（1年）→ 冷数据（7年）。</li>
+  </ul>
+
+  <h2 id="section-17">我的判断</h2>
+
+  <p><strong>检测管道的核心不是工具，是流程</strong>。大多数团队失败的原因不是没有SIEM，而是没有“从遥测到决策”的闭环。</p>
+
+  <p><strong>推荐优先做的三件事</strong>：</p>
+  <ol>
+    <li><strong>确认遥测覆盖</strong>：至少90天不可变日志，涵盖身份认证、API调用、网络流。</li>
+    <li><strong>构建调查图</strong>：每个告警自动关联IP、用户、资源、威胁情报。</li>
+    <li><strong>建立反馈闭环</strong>：每次事件后更新规则和调查路径。</li>
+  </ol>
+
+  <p><strong>不推荐</strong>：</p>
+  <ul>
+    <li>一上来就买高价SIEM/SOAR，团队没有成熟流程前，工具只会放大噪音。</li>
+    <li>完全依赖自动化响应，没有“人闸”和回滚机制。</li>
+  </ul>
+
+  <p><strong>适合人群</strong>：SOC分析师、检测工程师、DevSecOps团队、中小团队安全负责人。
+<strong>不适合人群</strong>：没有日志基础的团队（先解决日志收集再谈检测）、纯合规导向的团队（检测管道需要运营投入）。</p>
+
+  <hr />
+
+  <h2 id="english-brief-building-a-practical-detection-pipeline">English Brief: Building a Practical Detection Pipeline</h2>
+
+  <p><strong>Risk</strong>: Most teams drown in raw logs but lack investigation context. Alerts fire without correlation, analysts waste time on data discovery instead of decision-making.</p>
+
+  <p><strong>Affected Teams</strong>: SOC analysts, detection engineers, DevSecOps teams, small security teams.</p>
+
+  <p><strong>Checklist</strong>:</p>
+  <ol>
+    <li><strong>Telemetry coverage</strong>: Enable CloudTrail/Azure Activity Logs/GCP Cloud Audit Logs with 90-day immutable retention.</li>
+    <li><strong>Investigation graph</strong>: Each alert auto-correlates IP, user, resource, and threat intel (use KQL, OpenSearch, or MISP).</li>
+    <li><strong>Layered detection</strong>: L1 (signature) → L2 (behavioral baseline) → L3 (MITRE ATT&amp;CK chain).</li>
+    <li><strong>Scoped automation</strong>: Auto-isolate high-confidence threats, semi-auto for medium, manual for high-impact actions.</li>
+    <li><strong>Feedback loop</strong>: Post-incident update rules, quarterly tabletop exercises, CI/CD rule validation.</li>
+  </ol>
+
+  <p><strong>Remediation Workflow</strong>:</p>
+  <ul>
+    <li>Small teams: Native cloud logs + OpenSearch + weekly log hunts.</li>
+    <li>Mature teams: Zeek + Osquery + Velociraptor + Sigma rules + SOAR with human-in-the-loop.</li>
+    <li>CI/CD: Validate detection rules with historical logs on every PR.</li>
+  </ul>
+
+  <p><strong>Caveats</strong>:</p>
+  <ul>
+    <li>False positives common with behavioral rules (set 7-14 day learning period).</li>
+    <li>False negatives for encrypted/memory/fileless attacks (need EDR).</li>
+    <li>Automation risk: blocking CDN IPs can break production. Isolate to low-privilege group first.</li>
+    <li>Log storage costs: tier hot (30d) → warm (1y) → cold (7y).</li>
+  </ul>
+
+  <p><strong>Take</strong>: Pipeline is about process, not tools. Prioritize telemetry coverage, investigation graph, and feedback loop. Don’t buy expensive SIEM before you have a mature workflow.</p>
+
+</div>
+
+<hr />
+
+<!-- English Version -->
+<div class="lang-en">
+
+  <h2 id="building-a-practical-security-detection-pipeline-from-raw-logs-to-incident-response">Building a Practical Security Detection Pipeline: From Raw Logs to Incident Response</h2>
+
+  <p><strong>Building a Practical Security Detection Pipeline: From Raw Logs to Incident Response</strong></p>
+
+  <p><strong>What it is</strong></p>
+
+  <p>A security detection pipeline is the structured process of turning raw cloud and endpoint telemetry into actionable security decisions. It spans telemetry collection, normalization, detection logic, investigation, incident response, and feedback loops. Recent open-source projects and cloud vendor guides demonstrate how to build such pipelines using tools like Microsoft Sentinel, AWS CloudTrail, OpenSearch, Suricata, Zeek, MISP, and Velociraptor — often in lab environments that simulate the full SOC workflow.</p>
+
+  <p><strong>Why it matters now</strong></p>
+
+  <p>Collecting logs is easy; using them to make timely, accurate security decisions is hard. Most organizations still struggle with alert fatigue, disconnected tools, and slow incident response. A practical detection pipeline bridges this gap by enforcing a repeatable workflow: attack → evidence → telemetry → detection → investigation → response → gap analysis. As cloud-native attacks grow, so does the need for cloud-specific detection engineering that accounts for ephemeral resources, API-driven threats, and multi-cloud identity boundaries.</p>
+
+  <p><strong>Practical next steps</strong></p>
+
+  <ol>
+    <li><strong>Start with telemetry, not alerts.</strong> Ensure all critical sources (CloudTrail, Azure Activity Logs, GCP Audit Logs, VPC flow logs, application logs) are collected with sufficient retention (≥90 days) and immutable storage.</li>
+    <li><strong>Build investigation graphs.</strong> Every detection should produce a path for an analyst to follow — sensor → event → enrichment → timeline → root cause. Avoid isolated alert entries.</li>
+    <li><strong>Apply MITRE ATT&amp;CK mappings</strong> to telemetry so detection logic is tied to known adversary techniques. This helps prioritize and correlate events.</li>
+    <li><strong>Scope automation carefully.</strong> Automate only well-understood containment actions (e.g., blocking a compromised IAM key). Use AI as analyst assistance, not as an autonomous decision-maker.</li>
+    <li><strong>Conduct quarterly cloud-specific tabletop exercises</strong> that cover serverless attacks, container escapes, and multi-cloud scenarios. Use the results to tune detection rules and close telemetry gaps.</li>
+    <li><strong>Implement a feedback loop:</strong> after each incident, identify missing logs, tuning opportunities, and policy drift. Update detection rules and CI/CD guardrails accordingly.</li>
+  </ol>
+
+  <p><strong>Risks and operational notes</strong></p>
+
+  <ul>
+    <li><strong>Incomplete telemetry</strong> leads to blind spots. Prioritize data sources that cover authentication, API calls, network activity, and configuration changes.</li>
+    <li><strong>Alert volume</strong> can overwhelm analysts. Use correlation rules and risk scoring to surface only what needs immediate investigation.</li>
+    <li><strong>Automation pitfalls</strong> — misconfigured auto-remediation can cause outages. Always have a human-in-the-loop for complex decisions.</li>
+    <li><strong>Cloud ephemerality</strong> — short-lived resources may vanish before you collect logs. Ensure logging and retention are configured at account/org level, not just per resource.</li>
+    <li><strong>False positives</strong> erode trust. Regularly baseline normal activity and tune detection rules to reduce noise.</li>
+  </ul>
+
+  <p><strong>Take</strong></p>
+
+  <p>A detection pipeline is not a tool installation — it’s a continuous engineering discipline. The most effective approach starts with telemetry, enriches with threat intelligence, maps to attack frameworks, and closes the loop with lessons learned. Build it iteratively, validate with simulations, and adapt as your cloud environment evolves. Any organization with cloud infrastructure can begin today by auditing their log coverage and running a simple tabletop exercise.</p>
+
+</div>
+
+<hr />
+
+<h3 id="参考来源--sources">参考来源 / Sources</h3>
+
+<ul>
+  <li><a href="https://github.com/tobitedela/security-and-detection-engineering">GitHub - tobitedela/security-and-detection-engineering: A hands-on cybersecurity project focused on attack simulation, telemetry engineering, detection, investi</a></li>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>[From Cloud Logs to Security Decisions: Building a Practical Detection Pipeline on AWS</td>
+          <td>AWS Builder Center](https://builder.aws.com/content/3JIQjSUJrbDv1u44W5nf3boYIaP/from-cloud-logs-to-security-decisions-building-a-practical-detection-pipeline-on-aws)</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+  <li><a href="https://github.com/sandeepmothukuri/Enterprise-Detection-Engineering-SOC-Lab">GitHub - sandeepmothukuri/Enterprise-Detection-Engineering-SOC-Lab: 🔐 Hands-on SOC lab - 12 tools (OpenSearch, Suricata, Zeek, MISP, Caldera, Velociraptor + AI </a></li>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>[Incident Response Checklist: 6-Phase Cloud-Native IR</td>
+          <td>Wiz](https://www.wiz.io/academy/detection-and-response/incident-response-checklist)</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+  <li>
+    <table>
+      <tbody>
+        <tr>
+          <td>[Incident Response Checklist: 6-Phase Cloud-Native IR</td>
+          <td>Wiz](https://www.wiz.io/academy/incident-response-checklist)</td>
+        </tr>
+      </tbody>
+    </table>
+  </li>
+</ul>
+
+  </div><div class="post-engage" data-slug="2026-12-21-detection-incident-readiness">
+    <div class="engage-stats">
+      <span class="engage-item view-count" title="浏览量 / views">
+        <span class="engage-ico" aria-hidden="true">◉</span>
+        <span class="engage-num" data-stat="views">—</span>
+        <span class="engage-lbl"><span class="zh">浏览</span><span class="en">views</span></span>
+      </span>
+      <span class="engage-item like-count" title="点赞 / likes">
+        <span class="engage-ico" aria-hidden="true">♥</span>
+        <span class="engage-num" data-stat="likes">—</span>
+        <span class="engage-lbl"><span class="zh">点赞</span><span class="en">likes</span></span>
+      </span>
+    </div>
+    <button class="like-btn" type="button" aria-pressed="false">
+      <span class="like-icon" aria-hidden="true">♥</span>
+      <span class="like-label"><span class="zh">点赞</span><span class="en">Like</span></span>
+    </button>
+  </div>
+
+  <div class="post-nav">
+    <a href="/ai-infosec-landing/" class="back-link">← BACK TO INTEL BOARD</a>
+    <a href="/ai-infosec-landing/feed.xml" class="back-link rss-back-link">RSS FEED</a>
+  </div>
+</div>
+
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="footer-brand">東情局 / DONG INTEL BUREAU</div>
+      <p>
+        <span class="zh">硅仙人的 AI / 安全 / 合规情报站。过滤噪音，捕捉信号。</span>
+        <span class="en">AI / Security / Compliance Intel by Silicon Sage. Signal over noise.</span>
+      </p>
+    </div>
+    <div class="footer-right">
+      <p>LIVE SIGNAL MONITORING · UPDATED WEEKLY · MONDAY 00:00 CST</p>
+      <p>Jekyll · GitHub Actions · GitHub Pages</p>
+      <p class="footer-privacy"><span class="zh">本站使用 Supabase 统计访问数据（仅记录 IP 哈希用于去重）</span><span class="en">Anonymous view stats via Supabase (IP-hash only)</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="/ai-infosec-landing/assets/js/main.js?v=1797796399" defer></script>
+</body>
+</html>
